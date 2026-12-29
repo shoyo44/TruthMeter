@@ -1,0 +1,225 @@
+{
+  "split_sizes": {
+    "tune": 20,
+    "cal": 40,
+    "test": 40
+  },
+  "test_base_accuracy": 0.45,
+  "test_unanswerable_frac": 0.3,
+  "tuned_params": {
+    "gamma": 0.25,
+    "weights": [
+      0.2,
+      0.4,
+      0.4
+    ],
+    "tau_low": 0.0,
+    "tau_high": 0.4,
+    "tune_full_aurc": 0.3969,
+    "tune_cascaded_aurc": 0.3969,
+    "tune_escalation_rate": 0.95
+  },
+  "truthmeter_full": {
+    "aurc": 0.4199,
+    "sel_acc": {
+      "0.5": 0.65,
+      "0.7": 0.4643,
+      "0.9": 0.4722
+    },
+    "ece": 0.1709,
+    "brier": 0.2472
+  },
+  "truthmeter_cascade": {
+    "aurc": 0.4199,
+    "sel_acc": {
+      "0.5": 0.65,
+      "0.7": 0.4643,
+      "0.9": 0.4722
+    },
+    "ece": 0.1709,
+    "brier": 0.2472
+  },
+  "baselines": {
+    "always_answer": {
+      "aurc": 0.55,
+      "sel_acc": {
+        "0.5": 0.55,
+        "0.7": 0.6429,
+        "0.9": 0.5
+      },
+      "ece": 0.55,
+      "brier": 0.55
+    },
+    "verbalized_conf": {
+      "aurc": 0.4216,
+      "sel_acc": {
+        "0.5": 0.6,
+        "0.7": 0.5357,
+        "0.9": 0.5
+      },
+      "ece": 0.2688,
+      "brier": 0.2896
+    },
+    "p_true": {
+      "aurc": 0.3662,
+      "sel_acc": {
+        "0.5": 0.8,
+        "0.7": 0.6429,
+        "0.9": 0.5
+      },
+      "ece": 0.125,
+      "brier": 0.125
+    },
+    "retriever_entropy": {
+      "aurc": 0.55,
+      "sel_acc": {
+        "0.5": 0.55,
+        "0.7": 0.6429,
+        "0.9": 0.5
+      },
+      "ece": 0.4388,
+      "brier": 0.4401
+    },
+    "semantic_entropy": {
+      "aurc": 0.419,
+      "sel_acc": {
+        "0.5": 0.6,
+        "0.7": 0.4643,
+        "0.9": 0.5
+      },
+      "ece": 0.2738,
+      "brier": 0.2566
+    },
+    "single_axis_suff": {
+      "aurc": 0.6017,
+      "sel_acc": {
+        "0.5": 0.35,
+        "0.7": 0.3929,
+        "0.9": 0.4722
+      },
+      "ece": 0.4309,
+      "brier": 0.4351
+    },
+    "max_logit_ppl": {
+      "aurc": 0.3564,
+      "sel_acc": {
+        "0.5": 0.55,
+        "0.7": 0.5,
+        "0.9": 0.5
+      },
+      "ece": 0.2942,
+      "brier": 0.2948
+    }
+  },
+  "cost": {
+    "always_m5": {
+      "mean_tokens": 2109.5,
+      "mean_latency_ms": 3344.9,
+      "escalation_rate": 1.0
+    },
+    "cascade": {
+      "mean_tokens": 2109.5,
+      "mean_latency_ms": 3344.9,
+      "escalation_rate": 1.0
+    },
+    "token_savings_pct": 0.0
+  },
+  "mondrian_crc": {
+    "0.05": {
+      "thresholds": {
+        "EN": 0.19
+      },
+      "group_sizes_cal": {
+        "EN": 40
+      },
+      "selective_risk": 0.0,
+      "risk_violation": 0.0,
+      "abstention_rate": 1.0,
+      "parity_gap": 0.0,
+      "group_risks": {
+        "EN": 0.0
+      },
+      "abstention_f1": {
+        "precision": 0.3,
+        "recall": 1.0,
+        "f1": 0.4615
+      },
+      "cause_counts": {
+        "High Reasoning Uncertainty": 19,
+        "Insufficient Evidence": 21
+      }
+    },
+    "0.1": {
+      "thresholds": {
+        "EN": 0.1947
+      },
+      "group_sizes_cal": {
+        "EN": 40
+      },
+      "selective_risk": 0.025,
+      "risk_violation": 0.0,
+      "abstention_rate": 0.95,
+      "parity_gap": 0.0,
+      "group_risks": {
+        "EN": 0.025
+      },
+      "abstention_f1": {
+        "precision": 0.3158,
+        "recall": 1.0,
+        "f1": 0.48
+      },
+      "cause_counts": {
+        "High Reasoning Uncertainty": 19,
+        "Insufficient Evidence": 19
+      }
+    },
+    "0.15": {
+      "thresholds": {
+        "EN": 0.318
+      },
+      "group_sizes_cal": {
+        "EN": 40
+      },
+      "selective_risk": 0.075,
+      "risk_violation": 0.0,
+      "abstention_rate": 0.725,
+      "parity_gap": 0.0,
+      "group_risks": {
+        "EN": 0.075
+      },
+      "abstention_f1": {
+        "precision": 0.3793,
+        "recall": 0.9167,
+        "f1": 0.5366
+      },
+      "cause_counts": {
+        "High Reasoning Uncertainty": 19,
+        "Insufficient Evidence": 10
+      }
+    },
+    "0.2": {
+      "thresholds": {
+        "EN": 0.3206
+      },
+      "group_sizes_cal": {
+        "EN": 40
+      },
+      "selective_risk": 0.1,
+      "risk_violation": 0.0,
+      "abstention_rate": 0.675,
+      "parity_gap": 0.0,
+      "group_risks": {
+        "EN": 0.1
+      },
+      "abstention_f1": {
+        "precision": 0.3704,
+        "recall": 0.8333,
+        "f1": 0.5128
+      },
+      "cause_counts": {
+        "High Reasoning Uncertainty": 19,
+        "Insufficient Evidence": 8
+      }
+    }
+  }
+}

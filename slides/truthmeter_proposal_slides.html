@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>TruthMeter-MM — ACM Winter School 2026 Project Proposal</title>
+<style>
+  @page {
+    size: 960pt 540pt;
+    margin: 0;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 960pt;
+    background: #ffffff;
+    font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif;
+    color: #40566A;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .slide {
+    position: relative;
+    width: 960pt;
+    height: 540pt;
+    background: #ffffff;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .slide:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  .top-bar {
+    width: 100%;
+    height: 10pt;
+    background: #007F83;
+    flex-shrink: 0;
+  }
+
+  .slide-inner {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 18pt 40pt 0 40pt;
+  }
+
+  .eyebrow {
+    font-size: 9.5pt;
+    font-weight: 700;
+    letter-spacing: 0.7pt;
+    color: #007F83;
+    text-transform: uppercase;
+    margin-bottom: 5pt;
+  }
+
+  .slide-title {
+    font-size: 27pt;
+    font-weight: 700;
+    color: #16324A;
+    line-height: 1.15;
+    margin-bottom: 5pt;
+  }
+
+  .slide-subtitle {
+    font-size: 13pt;
+    color: #40566A;
+    line-height: 1.3;
+    margin-bottom: 14pt;
+  }
+
+  .content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 11pt;
+    min-height: 0;
+  }
+
+  .footer {
+    height: 36pt;
+    margin: 10pt 40pt 0 40pt;
+    border-top: 1pt solid #CFDCDD;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 9.5pt;
+    color: #40566A;
+    flex-shrink: 0;
+  }
+
+  /* Cards & Callouts */
+  .card {
+    background: #F4F7F8;
+    border: 1pt solid #CFDCDD;
+    border-radius: 3pt;
+    padding: 11pt 14pt;
+  }
+
+  .callout {
+    background: #EEF5F5;
+    border: 1pt solid #CFDCDD;
+    border-left: 3.5pt solid #007F83;
+    border-radius: 3pt;
+    padding: 10pt 14pt;
+  }
+
+  .card-label {
+    font-size: 9pt;
+    font-weight: 700;
+    letter-spacing: 0.5pt;
+    color: #007F83;
+    text-transform: uppercase;
+    margin-bottom: 5pt;
+  }
+
+  .card-text {
+    font-size: 11.2pt;
+    line-height: 1.38;
+    color: #40566A;
+  }
+
+  .card-text strong {
+    color: #16324A;
+  }
+
+  .card-text.sm {
+    font-size: 10.3pt;
+    line-height: 1.35;
+  }
+
+  .code {
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 0.92em;
+    background: #E6F0F0;
+    color: #16324A;
+    padding: 0.5pt 3pt;
+    border-radius: 2pt;
+  }
+
+  /* Slide 1 Specific */
+  .title-hero {
+    margin-top: 16pt;
+    font-size: 31pt;
+    font-weight: 700;
+    color: #16324A;
+    line-height: 1.18;
+    max-width: 860pt;
+  }
+
+  .title-summary {
+    margin-top: 14pt;
+    font-size: 14.5pt;
+    line-height: 1.45;
+    color: #40566A;
+    max-width: 840pt;
+  }
+
+  .title-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18pt;
+    margin-top: auto;
+    margin-bottom: 24pt;
+  }
+
+  .title-card {
+    padding: 16pt 18pt;
+    min-height: 82pt;
+  }
+
+  /* Slide 2 Grid */
+  .s2-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.12fr;
+    gap: 14pt;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .s2-left {
+    display: flex;
+    flex-direction: column;
+    gap: 12pt;
+  }
+
+  .s2-left .card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .s2-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .svg-wrap {
+    background: #FFFFFF;
+    border: 1pt solid #CFDCDD;
+    border-radius: 3pt;
+    padding: 6pt;
+    margin: 2pt 0 6pt 0;
+  }
+
+  /* Tables */
+  table.tm-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    border: 1pt solid #CFDCDD;
+  }
+
+  table.tm-table thead th {
+    background: #007F83;
+    color: #FFFFFF;
+    font-size: 9.2pt;
+    font-weight: 700;
+    letter-spacing: 0.45pt;
+    text-transform: uppercase;
+    text-align: left;
+    padding: 9pt 11pt;
+    border-right: 1pt solid #2B979A;
+  }
+
+  table.tm-table thead th:last-child {
+    border-right: none;
+  }
+
+  table.tm-table tbody td {
+    background: #F4F7F8;
+    color: #40566A;
+    font-size: 10.6pt;
+    line-height: 1.38;
+    padding: 10pt 11pt;
+    vertical-align: top;
+    border-top: 1pt solid #CFDCDD;
+    border-right: 1pt solid #CFDCDD;
+  }
+
+  table.tm-table tbody tr:nth-child(even) td {
+    background: #FFFFFF;
+  }
+
+  table.tm-table tbody td:last-child {
+    border-right: none;
+  }
+
+  table.tm-table tbody td strong {
+    color: #16324A;
+  }
+
+  .cite-meta {
+    display: block;
+    margin-top: 3pt;
+    font-size: 9.2pt;
+    color: #007F83;
+    font-family: Consolas, 'Courier New', monospace;
+  }
+
+  /* Slide 4 Objectives */
+  .obj-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8pt;
+  }
+
+  .obj-item {
+    display: flex;
+    align-items: center;
+    gap: 12pt;
+    background: #F4F7F8;
+    border: 1pt solid #CFDCDD;
+    border-radius: 3pt;
+    padding: 10pt 14pt;
+  }
+
+  .obj-num {
+    font-size: 16pt;
+    font-weight: 700;
+    color: #007F83;
+    min-width: 26pt;
+    text-align: center;
+  }
+
+  /* Slide 5 Workflow */
+  .workflow-label {
+    font-size: 9pt;
+    font-weight: 700;
+    letter-spacing: 0.5pt;
+    color: #007F83;
+    text-transform: uppercase;
+    margin-bottom: 4pt;
+  }
+
+  .workflow-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8pt;
+  }
+
+  .wf-box {
+    flex: 1;
+    background: #F4F7F8;
+    border: 1pt solid #CFDCDD;
+    border-top: 3pt solid #007F83;
+    border-radius: 3pt;
+    padding: 11pt 11pt;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .wf-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18pt;
+    font-weight: 700;
+    color: #007F83;
+    width: 16pt;
+    flex-shrink: 0;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14pt;
+  }
+
+  /* Slide 6 2x3 Grid */
+  .s6-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(3, 1fr);
+    gap: 11pt 14pt;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .s6-grid .card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 10pt 14pt;
+  }
+
+  /* Slide 7 Grid */
+  .s7-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 14pt;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .s7-right {
+    display: flex;
+    flex-direction: column;
+    gap: 11pt;
+  }
+
+  .s7-right .card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* Slide 8 Milestones */
+  .milestone-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12pt;
+  }
+
+  .ms-card {
+    background: #F4F7F8;
+    border: 1pt solid #CFDCDD;
+    border-top: 3pt solid #007F83;
+    border-radius: 3pt;
+    padding: 11pt 12pt;
+    min-height: 112pt;
+  }
+
+  .ms-date {
+    font-size: 10pt;
+    font-weight: 700;
+    color: #16324A;
+    margin-bottom: 5pt;
+  }
+
+  .resp-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5pt;
+  }
+
+  .resp-list li {
+    font-size: 10.6pt;
+    line-height: 1.35;
+    color: #40566A;
+    padding-left: 10pt;
+    position: relative;
+  }
+
+  .resp-list li::before {
+    content: "▪";
+    color: #007F83;
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+
+  .section-mini-label {
+    font-size: 9pt;
+    font-weight: 700;
+    letter-spacing: 0.5pt;
+    color: #007F83;
+    text-transform: uppercase;
+    margin-bottom: -4pt;
+  }
+
+  /* Slide 5 Architecture SVG */
+  .arch-svg-wrap {
+    background: #FFFFFF;
+    border: 1pt solid #CFDCDD;
+    border-radius: 3pt;
+    padding: 6pt 8pt;
+  }
+
+  /* Slide 9 Preliminary Results 2x2 Grid */
+  .s9-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 178pt 178pt;
+    gap: 10pt 12pt;
+    width: 100%;
+  }
+
+  .fig-card {
+    background: #F4F7F8;
+    border: 1pt solid #CFDCDD;
+    border-radius: 3pt;
+    padding: 6pt 9pt;
+    display: flex;
+    flex-direction: column;
+    height: 178pt;
+    overflow: hidden;
+  }
+
+  .fig-card .card-label {
+    font-size: 7.9pt;
+    line-height: 1.2;
+    margin-bottom: 4pt;
+    letter-spacing: 0.35pt;
+    flex-shrink: 0;
+  }
+
+  .fig-img-wrap {
+    height: 133pt;
+    background: #FFFFFF;
+    border: 1pt solid #E2EAEA;
+    border-radius: 2pt;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2pt;
+    margin-bottom: 4pt;
+    flex-shrink: 0;
+  }
+
+  .fig-img {
+    max-width: 100%;
+    max-height: 127pt;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+  }
+
+  .fig-caption {
+    font-size: 8.3pt;
+    line-height: 1.25;
+    color: #40566A;
+    flex-shrink: 0;
+  }
+
+  .fig-caption strong {
+    color: #16324A;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== SLIDE 1 ==================== -->
+<section class="slide">
+  <div class="top-bar"></div>
+  <div class="slide-inner">
+    <div class="eyebrow">ACM WINTER SCHOOL 2026 / PROJECT NO. 8 — PROJECT PROPOSAL</div>
+    <div style="font-size: 20pt; font-weight: 700; color: #16324A; margin-top: 2pt;">Project Proposal — Project No. 8</div>
+
+    <div class="title-hero">TruthMeter-MM: Black-Box Multimodal &amp; Cross-Lingual Conformal Abstention with Visual–Textual Conflict Attribution</div>
+    <div class="title-summary">
+      Multimodal RAG systems hallucinate confidently when text and charts conflict or lack evidence, especially across Indic languages; we propose a training-free 3-axis risk-gated cascade with Mondrian Conformal Risk Control that bounds group-wise hallucination risk while explaining <em>why</em> it abstains.
+    </div>
+
+    <div class="title-cards">
+      <div class="card title-card">
+        <div class="card-label">TEAM MEMBERS</div>
+        <div class="card-text">[Group #, Member Names &amp; Affiliations]</div>
+      </div>
+      <div class="card title-card">
+        <div class="card-label">PROJECT DETAILS</div>
+        <div class="card-text"><strong>Project No. 8 — TruthMeter-MM</strong><br>Trustworthy Multimodal RAG &amp; Selective Prediction</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>IIIT Allahabad &nbsp;·&nbsp; Project No. 8</span>
+    <span>1 / 9</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 2 ==================== -->
+<section class="slide">
+  <div class="top-bar"></div>
+  <div class="slide-inner">
+    <div class="eyebrow">ACM WINTER SCHOOL 2026 / PROJECT PROPOSAL</div>
+    <div class="slide-title">Problem statement and motivation</div>
+    <div class="slide-subtitle">Explain the problem in your own words, using one specific example.</div>
+
+    <div class="content">
+      <div class="s2-grid">
+        <div class="s2-left">
+          <div class="card">
+            <div class="card-label">PROBLEM STATEMENT</div>
+            <div class="card-text">
+              LLM/VLM-based RAG pipelines output fluent, confident answers even when retrieved evidence is insufficient, text passages and charts contradict each other, or cross-lingual retrieval shifts in <strong>Hindi</strong> and <strong>Tamil</strong>.
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">WHY IT MATTERS</div>
+            <div class="card-text">
+              High-stakes QA (clinical, financial, scientific) cannot tolerate silent hallucinations, opaque refusals, or constant <strong>5× multi-sample API costs</strong>—and English-calibrated abstention gates silently breach target error budgets <strong>α</strong> on Indic languages.
+            </div>
+          </div>
+        </div>
+
+        <div class="card s2-right">
+          <div class="card-label">ILLUSTRATIVE EXAMPLE — VISUAL–TEXTUAL CONFLICT</div>
+          <div class="svg-wrap">
+            <svg viewBox="0 0 430 198" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, Segoe UI, Arial, sans-serif">
+              <!-- Chart Box -->
+              <rect x="6" y="8" width="188" height="106" rx="4" fill="#F4F7F8" stroke="#CFDCDD" stroke-width="1"/>
+              <text x="16" y="23" font-size="9" font-weight="700" fill="#16324A">Retrieved Chart (Evidence e₁)</text>
+              <!-- Axes -->
+              <line x1="26" y1="96" x2="180" y2="96" stroke="#40566A" stroke-width="1.2"/>
+              <line x1="26" y1="31" x2="26" y2="96" stroke="#40566A" stroke-width="1.2"/>
+              <!-- Bars: 82%, 71%, 54% -->
+              <rect x="42" y="48" width="28" height="48" fill="#007F83" rx="1.5"/>
+              <text x="56" y="44" font-size="8.2" font-weight="700" fill="#16324A" text-anchor="middle">82%</text>
+              <text x="56" y="107" font-size="8" fill="#40566A" text-anchor="middle">Q1</text>
+
+              <rect x="86" y="55" width="28" height="41" fill="#007F83" rx="1.5" opacity="0.85"/>
+              <text x="100" y="51" font-size="8.2" font-weight="700" fill="#16324A" text-anchor="middle">71%</text>
+              <text x="100" y="107" font-size="8" fill="#40566A" text-anchor="middle">Q2</text>
+
+              <rect x="130" y="66" width="28" height="30" fill="#B91C1C" rx="1.5"/>
+              <text x="144" y="62" font-size="8.2" font-weight="700" fill="#B91C1C" text-anchor="middle">54%</text>
+              <text x="144" y="107" font-size="8" fill="#40566A" text-anchor="middle">Q3</text>
+
+              <!-- Downward trend arrow (cleanly above all bar labels) -->
+              <line x1="48" y1="32" x2="152" y2="49" stroke="#B91C1C" stroke-width="1.6" stroke-dasharray="3,2"/>
+              <polygon points="155,50 147,44 148,52" fill="#B91C1C"/>
+
+              <!-- VS badge -->
+              <circle cx="209" cy="61" r="12" fill="#B91C1C"/>
+              <text x="209" y="64" font-size="8" font-weight="700" fill="#FFFFFF" text-anchor="middle">VS</text>
+
+              <!-- Text Snippet Box -->
+              <rect x="224" y="8" width="200" height="106" rx="4" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1"/>
+              <text x="234" y="23" font-size="9" font-weight="700" fill="#991B1B">Retrieved Text (Evidence e₂)</text>
+              <text x="234" y="48" font-size="9.5" fill="#16324A" font-style="italic">"Model accuracy rose</text>
+              <text x="234" y="63" font-size="9.5" fill="#16324A" font-style="italic">sharply to <tspan font-weight="700" fill="#B91C1C">92% in Q3</tspan>,</text>
+              <text x="234" y="78" font-size="9.5" fill="#16324A" font-style="italic">setting a new record."</text>
+              <text x="234" y="101" font-size="8" font-weight="700" fill="#B91C1C">Query: What was Q3 accuracy?</text>
+
+              <!-- Outcome 1: Semantic Entropy alone -->
+              <rect x="6" y="128" width="204" height="63" rx="4" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1"/>
+              <text x="15" y="143" font-size="8.7" font-weight="700" fill="#9A3412">Semantic Entropy Alone (Baseline)</text>
+              <text x="15" y="159" font-size="8.5" fill="#40566A">R_unc = 0.04 (all samples agree on text)</text>
+              <text x="15" y="177" font-size="9" font-weight="700" fill="#B91C1C">→ Outputs "92%"  [HALLUCINATION]</text>
+
+              <!-- Outcome 2: TruthMeter-MM -->
+              <rect x="220" y="128" width="204" height="63" rx="4" fill="#EEF5F5" stroke="#007F83" stroke-width="1.3"/>
+              <text x="229" y="143" font-size="8.7" font-weight="700" fill="#007F83">TruthMeter-MM (Ours)</text>
+              <text x="229" y="159" font-size="8.5" fill="#40566A">R_conf = 0.91  ⇒  U_w(q) &gt; λ̂_g(α)</text>
+              <text x="229" y="177" font-size="9" font-weight="700" fill="#16324A">→ Abstains: Conflicting Evidence</text>
+            </svg>
+          </div>
+          <div class="card-text sm">
+            When text contradicts plotted data, generator sampling stays confident (low <span class="code">R_unc</span>) and misses the error. Cross-modal conflict scoring (<span class="code">R_conf</span>) catches the contradiction and explains the abstention.
+          </div>
+        </div>
+      </div>
+
+      <div class="callout">
+        <div class="card-label">PROBLEM IN ONE SENTENCE</div>
+        <div class="card-text">
+          <strong>How can a black-box multimodal RAG system provably bound hallucination risk across English, Hindi, and Tamil while diagnosing visual–textual conflicts at low inference cost?</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>IIIT Allahabad &nbsp;·&nbsp; Project No. 8</span>
+    <span>2 / 9</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 3 ==================== -->
+<section class="slide">
+  <div class="top-bar"></div>
+  <div class="slide-inner">
+    <div class="eyebrow">ACM WINTER SCHOOL 2026 / PROJECT PROPOSAL</div>
+    <div class="slide-title">Related work and research gap</div>
+    <div class="slide-subtitle">Review 2–3 closely related studies or established approaches. Cite your sources.</div>
+
+    <div class="content" style="justify-content: space-between; padding-top: 6pt;">
+      <table class="tm-table">
+        <thead>
+          <tr>
+            <th style="width: 31%;">RELATED WORK</th>
+            <th style="width: 35%;">WHAT IT DOES</th>
+            <th style="width: 34%;">LIMITATION / OPEN QUESTION</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <strong>Farquhar et al. (2024), <em>Nature</em></strong><br>
+              Detecting hallucinations using semantic entropy
+              <span class="cite-meta">doi:10.1038/s41586-024-07421-0</span>
+            </td>
+            <td>
+              Clusters sampled LLM responses using bidirectional NLI entailment to compute <strong>Semantic Entropy</strong> and flag confabulations without ground-truth labels.
+            </td>
+            <td>
+              <strong>Text-only</strong>; pays full <strong>m× sampling cost</strong> on every query; misses low-entropy hallucinations triggered by conflicting or distractor evidence.
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <strong>Angelopoulos et al. (2024), <em>ICLR</em></strong><br>
+              Conformal Risk Control (CRC)
+              <span class="cite-meta">arXiv:2208.02814</span>
+            </td>
+            <td>
+              Provides <strong>distribution-free, finite-sample</strong> expected risk guarantees <span class="code">E[L(λ̂)] ≤ α</span> for any bounded monotone loss function.
+            </td>
+            <td>
+              Requires strict non-leaky calibration splits; does not natively enforce <strong>multilingual group parity</strong> (EN/HI/TA) or multimodal conflict attribution.
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <strong>TruthRL (2025) &amp; VizWiz (Gurari et al., 2018, <em>CVPR</em>)</strong><br>
+              RL refusal &amp; unanswerable VQA
+              <span class="cite-meta">arXiv:2509.25760 · CVPR 2018</span>
+            </td>
+            <td>
+              Improves calibrated refusal via reinforcement learning with ternary rewards, or benchmarks unanswerable visual QA using fine-tuned / white-box VLM probes.
+            </td>
+            <td>
+              Requires <strong>weight training or internal logits</strong>—incompatible with closed frontier VLM APIs and lacks finite-sample risk guarantees.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout" style="padding: 14pt 16pt; margin-bottom: 10pt;">
+        <div class="card-label">IDENTIFIED RESEARCH GAP</div>
+        <div class="card-text" style="font-size: 12pt;">
+          No existing framework unifies <strong>black-box multimodal (text + chart/figure) scoring</strong>, <strong>explicit 3-axis conflict attribution</strong>, <strong>cost-adaptive two-stage sampling</strong>, and <strong>Mondrian EN/HI/TA calibration parity</strong> under a single finite-sample risk bound.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>IIIT Allahabad &nbsp;·&nbsp; Project No. 8</span>
+    <span>3 / 9</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 4 ==================== -->
+<section class="slide">
+  <div class="top-bar"></div>
+  <div class="slide-inner">
+    <div class="eyebrow">ACM WINTER SCHOOL 2026 / PROJECT PROPOSAL</div>
+    <div class="slide-title">Research question and objectives</div>
+    <div class="slide-subtitle">Make the question testable and the objectives specific and measurable.</div>
+
+    <div class="content" style="justify-content: space-between; padding-top: 2pt;">
+      <div class="callout" style="padding: 12pt 16pt;">
+        <div class="card-label">RESEARCH QUESTION</div>
+        <div class="card-text" style="font-size: 12.2pt;">
+          <strong>Can a training-free 3-axis risk decomposition (<span class="code">R_suff</span>, <span class="code">R_conf</span>, <span class="code">R_unc</span>) paired with a risk-gated two-stage cascade and Mondrian CRC reduce AURC and eliminate EN→HI/TA risk violations compared to single-axis and uncalibrated baselines while cutting multi-sample token cost?</strong>
+        </div>
+      </div>
+
+      <div>
+        <div class="card-label" style="margin-bottom: 6pt;">RESEARCH OBJECTIVES</div>
+        <div class="obj-list">
+          <div class="obj-item">
+            <div class="obj-num">01</div>
+            <div class="card-text">
+              Build a <strong>leakage-proof 3-split benchmark harness</strong> (<span class="code">D_tune ⊥ D_cal^(g) ⊥ D_test^(g)</span>) across text, VQA/charts, controlled conflict injection (0/20/50%), EN/HI/TA strata, and 7 baselines.
+            </div>
+          </div>
+          <div class="obj-item">
+            <div class="obj-num">02</div>
+            <div class="card-text">
+              Implement <strong>3-axis risk scoring</strong> (<span class="code">R_suff</span>, <span class="code">R_conf</span>, <span class="code">R_unc</span>), risk-gated cascade (<span class="code">[τ_low, τ_high]</span>), Mondrian CRC finite-sample calibration, and diagnostic cause attribution.
+            </div>
+          </div>
+          <div class="obj-item">
+            <div class="obj-num">03</div>
+            <div class="card-text">
+              Evaluate across <strong>4 backbones</strong> (2 open Colab T4 + 2 closed APIs) and <strong>5 random seeds</strong> with paired bootstrap / Wilcoxon tests and 5 controlled ablations.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout" style="padding: 12pt 16pt; margin-bottom: 6pt;">
+        <div class="card-label">WORKING HYPOTHESIS</div>
+        <div class="card-text">
+          Combining evidence sufficiency and cross-modal conflict with selective Stage-2 semantic entropy will achieve <strong>strictly lower AURC</strong> under distractor/conflict stress, maintain <strong>empirical selective risk ≤ α</strong> across EN/HI/TA via Mondrian strata, and cut Stage-2 sampling cost by <strong>~50–65%</strong>.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>IIIT Allahabad &nbsp;·&nbsp; Project No. 8</span>
+    <span>4 / 9</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 5 ==================== -->
+<section class="slide">
+  <div class="top-bar"></div>
+  <div class="slide-inner">
+    <div class="eyebrow">ACM WINTER SCHOOL 2026 / PROJECT PROPOSAL</div>
+    <div class="slide-title">Proposed methodology</div>
+    <div class="slide-subtitle">Explain the workflow and identify what your group will change or investigate.</div>
+
+    <div class="content" style="justify-content: space-between;">
+      <div>
+        <div class="workflow-label">TWO-STAGE RISK-GATED CASCADE &amp; MONDRIAN CRC ARCHITECTURE</div>
+        <div class="arch-svg-wrap">
+          <svg viewBox="0 0 880 176" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, Segoe UI, Arial, sans-serif">
+            <defs>
+              <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#007F83"/>
+              </marker>
+              <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#B45309"/>
+              </marker>
+              <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#B91C1C"/>
+              </marker>
+              <marker id="arr-navy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#16324A"/>
+              </marker>
+            </defs>
+
+            <!-- 1. Input Box -->
+            <rect x="4" y="42" width="132" height="92" rx="4" fill="#F4F7F8" stroke="#CFDCDD" stroke-width="1.2"/>
+            <rect x="4" y="42" width="132" height="4" rx="2" fill="#007F83"/>
+            <text x="70" y="61" font-size="8.5" font-weight="700" fill="#007F83" text-anchor="middle" letter-spacing="0.4">1. INPUT</text>
+            <text x="70" y="79" font-size="9.5" font-weight="700" fill="#16324A" text-anchor="middle">Query q</text>
+            <text x="70" y="92" font-size="8.4" fill="#40566A" text-anchor="middle">(EN / HI / TA)</text>
+            <line x1="20" y1="100" x2="120" y2="100" stroke="#CFDCDD" stroke-width="0.9"/>
+            <text x="70" y="114" font-size="9" font-weight="700" fill="#16324A" text-anchor="middle">Evidence E(q)</text>
+            <text x="70" y="126" font-size="8.2" fill="#40566A" text-anchor="middle">Text + Chart / Figure</text>
+
+            <!-- Arrow Input -> Stage 1 -->
+            <line x1="136" y1="88" x2="156" y2="88" stroke="#007F83" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+
+            <!-- 2. Stage 1 Box -->
+            <rect x="158" y="34" width="172" height="108" rx="4" fill="#F4F7F8" stroke="#CFDCDD" stroke-width="1.2"/>
+            <rect x="158" y="34" width="172" height="4" rx="2" fill="#007F83"/>
+            <text x="244" y="53" font-size="8.5" font-weight="700" fill="#007F83" text-anchor="middle" letter-spacing="0.4">2. STAGE 1 (1× CHEAP CALL)</text>
+            <rect x="168" y="61" width="152" height="22" rx="2.5" fill="#FFFFFF" stroke="#CFDCDD" stroke-width="0.9"/>
+            <text x="244" y="75" font-size="8.2" fill="#16324A" text-anchor="middle"><tspan font-weight="700">R_suff</tspan>: NLI entail + ret. entropy</text>
+            <rect x="168" y="87" width="152" height="22" rx="2.5" fill="#FFFFFF" stroke="#CFDCDD" stroke-width="0.9"/>
+            <text x="244" y="101" font-size="8.2" fill="#16324A" text-anchor="middle"><tspan font-weight="700">R_conf</tspan>: text NLI + VLM conflict</text>
+            <rect x="168" y="114" width="152" height="20" rx="2.5" fill="#EEF5F5" stroke="#007F83" stroke-width="0.9"/>
+            <text x="244" y="127" font-size="8.2" font-weight="700" fill="#16324A" text-anchor="middle">S₁(q) = w₁R_suff + w₂R_conf</text>
+
+            <!-- Arrow Stage 1 -> Cascade Gate -->
+            <line x1="330" y1="88" x2="350" y2="88" stroke="#007F83" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+
+            <!-- 3. Risk-Gated Cascade Decision Box -->
+            <rect x="352" y="52" width="116" height="72" rx="4" fill="#EEF5F5" stroke="#007F83" stroke-width="1.4"/>
+            <text x="410" y="70" font-size="8.2" font-weight="700" fill="#007F83" text-anchor="middle" letter-spacing="0.4">3. CASCADE GATE</text>
+            <text x="410" y="89" font-size="9.2" font-weight="700" fill="#16324A" text-anchor="middle">S₁(q) ∈</text>
+            <text x="410" y="103" font-size="9.2" font-weight="700" fill="#16324A" text-anchor="middle">[τ_low, τ_high]?</text>
+            <text x="410" y="116" font-size="7.5" fill="#40566A" text-anchor="middle">fit on D_tune only</text>
+
+            <!-- Top Bypass: Fast Accept (S1 < tau_low) -->
+            <path d="M 410 52 L 410 21 L 686 21 L 686 42" fill="none" stroke="#007F83" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+            <rect x="466" y="11" width="166" height="19" rx="3" fill="#EEF5F5" stroke="#007F83" stroke-width="0.9"/>
+            <text x="549" y="23.5" font-size="7.9" font-weight="700" fill="#007F83" text-anchor="middle">S₁ &lt; τ_low : Fast Accept (R_unc ← 0)</text>
+
+            <!-- Bottom Bypass: Fast Reject (S1 > tau_high) -->
+            <path d="M 410 124 L 410 155 L 686 155 L 686 134" fill="none" stroke="#B91C1C" stroke-width="1.6" marker-end="url(#arr-red)"/>
+            <rect x="464" y="146" width="170" height="19" rx="3" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="0.9"/>
+            <text x="549" y="158.5" font-size="7.9" font-weight="700" fill="#991B1B" text-anchor="middle">S₁ &gt; τ_high : Fast Reject (R_unc ← 1)</text>
+
+            <!-- Middle Path: Escalate to Stage 2 -->
+            <line x1="468" y1="88" x2="488" y2="88" stroke="#B45309" stroke-width="1.6" marker-end="url(#arr-amber)"/>
+            <text x="478" y="81" font-size="7.4" font-weight="700" fill="#B45309" text-anchor="middle">Yes</text>
+
+            <!-- 4. Stage 2 Box -->
+            <rect x="490" y="50" width="118" height="76" rx="4" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.3"/>
+            <rect x="490" y="50" width="118" height="4" rx="2" fill="#B45309"/>
+            <text x="549" y="68" font-size="8.0" font-weight="700" fill="#92400E" text-anchor="middle" letter-spacing="0.3">STAGE 2 (SELECTIVE)</text>
+            <text x="549" y="84" font-size="8.6" font-weight="700" fill="#16324A" text-anchor="middle">m = 5 Samples</text>
+            <text x="549" y="98" font-size="8.0" fill="#40566A" text-anchor="middle">→ R_unc (Bi-NLI</text>
+            <text x="549" y="110" font-size="8.0" fill="#40566A" text-anchor="middle">Semantic Entropy)</text>
+            <text x="549" y="121" font-size="7.1" font-weight="700" fill="#92400E" text-anchor="middle">~58.6% tokens saved</text>
+
+            <!-- Arrow Stage 2 -> Mondrian CRC -->
+            <line x1="608" y1="88" x2="628" y2="88" stroke="#B45309" stroke-width="1.6" marker-end="url(#arr-amber)"/>
+
+            <!-- 5. Mondrian CRC Gate -->
+            <rect x="630" y="44" width="112" height="88" rx="4" fill="#16324A" stroke="#16324A" stroke-width="1.2"/>
+            <text x="686" y="63" font-size="8.0" font-weight="700" fill="#7DD3D5" text-anchor="middle" letter-spacing="0.4">4. MONDRIAN CRC</text>
+            <text x="686" y="81" font-size="8.2" fill="#E6F0F0" text-anchor="middle">Stratum g ∈ {EN, HI, TA}</text>
+            <line x1="642" y1="89" x2="730" y2="89" stroke="#40566A" stroke-width="0.9"/>
+            <text x="686" y="105" font-size="9.0" font-weight="700" fill="#FFFFFF" text-anchor="middle">U_w(q) &gt; λ̂_g(α)?</text>
+            <text x="686" y="121" font-size="7.4" fill="#CFDCDD" text-anchor="middle">fit on D_cal^(g) only</text>
+
+            <!-- Output Arrows -->
+            <path d="M 742 71 L 762 59" fill="none" stroke="#007F83" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+            <text x="750" y="57" font-size="7.2" font-weight="700" fill="#007F83" text-anchor="middle">No</text>
+
+            <path d="M 742 105 L 762 117" fill="none" stroke="#B91C1C" stroke-width="1.6" marker-end="url(#arr-red)"/>
+            <text x="750" y="124" font-size="7.2" font-weight="700" fill="#B91C1C" text-anchor="middle">Yes</text>
+
+            <!-- 6a. Output: Verified Answer -->
+            <rect x="764" y="34" width="112" height="48" rx="4" fill="#EEF5F5" stroke="#007F83" stroke-width="1.3"/>
+            <text x="820" y="54" font-size="8.7" font-weight="700" fill="#007F83" text-anchor="middle">Verified Answer ŷ</text>
+            <text x="820" y="69" font-size="7.8" fill="#40566A" text-anchor="middle">U_w ≤ λ̂_g(α) · Risk ≤ α</text>
+
+            <!-- 6b. Output: Diagnostic Abstention -->
+            <rect x="764" y="92" width="112" height="58" rx="4" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.3"/>
+            <text x="820" y="108" font-size="8.4" font-weight="700" fill="#991B1B" text-anchor="middle">Diagnostic Abstain</text>
+            <text x="820" y="121" font-size="7.3" font-weight="700" fill="#16324A" text-anchor="middle">argmax_j w_j R_j(q):</text>
+            <text x="820" y="133" font-size="7.2" fill="#40566A" text-anchor="middle">Insufficient / Conflicting</text>
+            <text x="820" y="143" font-size="7.2" fill="#40566A" text-anchor="middle">/ High Uncertainty</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="card" style="padding: 9pt 14pt; background: #EEF5F5;">
+        <div class="card-text sm" style="text-align: center;">
+          <strong>Core Formulae:</strong>&nbsp;&nbsp;
+          <span class="code">R_suff = γ(1 − max_e P_entail) + (1−γ)H_norm(p_ret)</span>&nbsp;&nbsp;|&nbsp;&nbsp;
+          <span class="code">R_conf = max_{i&lt;j} P_contra(e_i, e_j | q)</span>&nbsp;&nbsp;|&nbsp;&nbsp;
+          <span class="code">(n_g·R̂_g(λ) + 1) / (n_g + 1) ≤ α</span>
+        </div>
+      </div>
+
+      <div class="two-col" style="margin-bottom: 6pt;">
+        <div class="card" style="padding: 13pt 15pt;">
+          <div class="card-label">YOUR PROPOSED CONTRIBUTION</div>
+          <div class="card-text">
+            Unifies <strong>3-axis multimodal risk decomposition</strong>, a deterministic <strong>boundary-imputed cascade</strong> (preserving Theorem 1 CRC validity without threshold inversions), <strong>Mondrian EN/HI/TA parity</strong>, and actionable abstention attribution—<strong>100% black-box and training-free</strong>.
+          </div>
+        </div>
+        <div class="card" style="padding: 13pt 15pt;">
+          <div class="card-label">IMPLEMENTATION PLAN</div>
+          <div class="card-text">
+            <strong>Stack:</strong> Python (<span class="code">DeBERTa-v3-NLI</span>, <span class="code">gemini-3.5-flash-lite</span>, Groq <span class="code">openai/gpt-oss-120b</span>, Colab T4 <span class="code">Llama-3.1-8B-Instruct</span> &amp; <span class="code">Qwen2.5-VL-7B-Instruct</span>, Sarvam <span class="code">mayura:v1</span>).<br>
+            <strong>Prototype status:</strong> Full pipeline verified (<strong>27/27 unit tests passing</strong>); <strong>850+ real cached queries</strong> evaluated across all 4+1 benchmarks (see Slide 9).
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>IIIT Allahabad &nbsp;·&nbsp; Project No. 8</span>
+    <span>5 / 9</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 6 ==================== -->
+<section class="slide">
+  <div class="top-bar"></div>
+  <div class="slide-inner">
+    <div class="eyebrow">ACM WINTER SCHOOL 2026 / PROJECT PROPOSAL</div>
+    <div class="slide-title">Dataset and experimental design</div>
+    <div class="slide-subtitle">Specify what data you will use, what you will compare and how the test will be fair.</div>
+
+    <div class="content" style="margin-bottom: 4pt;">
+      <div class="s6-grid">
+        <div class="card">
+          <div class="card-label">DATASET / SOURCE</div>
+          <div class="card-text sm">
+            <strong>SQuAD 2.0</strong> (extractive + unanswerable), <strong>HotpotQA-Distractor</strong> (+ 0/20/50% conflict injection), <strong>VizWiz-VQA</strong>, <strong>ChartQA-Unanswerable / MM-AQA</strong>, and <strong>EN/HI/TA Parity Suite</strong> (300–600 items via Sarvam <span class="code">mayura:v1</span>).
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-label">BASELINE METHODS</div>
+          <div class="card-text sm">
+            <strong>7 baselines:</strong> (1) Always-Answer, (2) Verbalized Confidence, (3) Max Logit / Perplexity (open models), (4) P(True), (5) Retriever Threshold, (6) Semantic Entropy alone, and (7) Single-Axis Split Conformal (text sufficiency).
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-label">DATA PREPARATION &amp; SPLIT</div>
+          <div class="card-text sm">
+            Strict disjoint stratified 3-way split: <strong>20% <span class="code">D_tune</span> / 40% <span class="code">D_cal^(g)</span> / 40% <span class="code">D_test^(g)</span></strong> across <strong>5 random seeds</strong> with automated <span class="code">SplitLeakageError</span> runtime assertions.
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-label">PROPOSED EXPERIMENTS</div>
+          <div class="card-text sm">
+            Main <strong>4-backbone × (4+1)-dataset</strong> sweep + <strong>5 ablations:</strong> leave-one-axis-out, 0/20/50% conflict stress, EN→HI/TA &amp; cross-domain transfer, Cost-vs-AURC Pareto frontier, and <span class="code">|D_cal|</span> &amp; <span class="code">m</span> sensitivity.
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-label">RESOURCES &amp; FEASIBILITY</div>
+          <div class="card-text sm">
+            <strong>Local CPU</strong> for tuning, CRC, stats &amp; plots; cached JSONL/Parquet <strong>free-tier Gemini &amp; Groq APIs</strong>; <strong>Colab T4</strong> for open-weight 7B–8B inference &amp; <span class="code">DeBERTa-v3-NLI</span> batch scoring.
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-label">FAIR COMPARISON</div>
+          <div class="card-text sm">
+            Identical splits, prompts &amp; seeds; <strong>hybrid grading</strong> (EM/F1 + NLI audited with Cohen's κ); <strong>zero calibration leakage</strong> (<span class="code">w, γ, τ</span> tuned only on <span class="code">D_tune</span>; <span class="code">λ̂_g</span> fit only on <span class="code">D_cal</span>).
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>IIIT Allahabad &nbsp;·&nbsp; Project No. 8</span>
+    <span>6 / 9</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 7 ==================== -->
+<section class="slide">
+  <div class="top-bar"></div>
+  <div class="slide-inner">
+    <div class="eyebrow">ACM WINTER SCHOOL 2026 / PROJECT PROPOSAL</div>
+    <div class="slide-title">Evaluation and expected outcomes</div>
+    <div class="slide-subtitle">Define success before running experiments. Present anticipated deliverables, not invented results.</div>
+
+    <div class="content" style="margin-bottom: 4pt;">
+      <div class="s7-grid">
+        <div style="display: flex; flex-direction: column;">
+          <div class="card-label" style="margin-bottom: 5pt;">METRICS AND COMPARISONS</div>
+          <table class="tm-table" style="flex: 1;">
+            <thead>
+              <tr>
+                <th style="width: 39%;">METRIC</th>
+                <th style="width: 61%;">WHAT IT WILL MEASURE</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>AURC &amp; SelAcc @ 50/70/90%</strong></td>
+                <td>Selective ranking accuracy vs. all 7 baselines across clean &amp; conflict slices (lower AURC / higher SelAcc is better).</td>
+              </tr>
+              <tr>
+                <td><strong>Risk Violation &amp; Parity Gap</strong></td>
+                <td><span class="code">max(0, Risk_g − α)</span> and <span class="code">max |Risk_g − Risk_g'|</span> across EN/HI/TA; verifies finite-sample Theorem 1 validity.</td>
+              </tr>
+              <tr>
+                <td><strong>Mean Tokens / Latency &amp; Attribution Acc.</strong></td>
+                <td>Cascade token savings vs. always-<span class="code">m=5</span> sampling and cause-attribution accuracy (<em>Insufficient</em> / <em>Conflicting</em> / <em>Uncertain</em>).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="s7-right">
+          <div class="card">
+            <div class="card-label">EXPECTED PROTOTYPE</div>
+            <div class="card-text">
+              Reproducible Python package, cached SQuAD 2.0 + VizWiz end-to-end pipeline, Colab T4 batch notebooks, and an interactive diagnostic abstention demo.
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">EXPECTED RESEARCH OUTPUT</div>
+            <div class="card-text">
+              5-seed <span class="code">mean ± std</span> tables with paired bootstrap &amp; Wilcoxon p-values, Risk–Coverage &amp; Cost–AURC Pareto figures, error analysis, and a Q1 manuscript draft.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout">
+        <div class="card-label">SUCCESS CRITERIA &amp; LIMITATIONS</div>
+        <div class="card-text sm">
+          <strong>Success:</strong> Hypothesis supported if TruthMeter-MM reduces AURC over single-axis baselines (especially at 20/50% conflict), keeps <span class="code">Risk_g ≤ α</span> across EN/HI/TA, and cuts Stage-2 calls <strong>≥ 45%</strong>. &nbsp;<strong>Limitations to report honestly:</strong> conservative abstention at small <span class="code">n_g</span>, translation noise on Indic items, and NLI cross-encoder overhead.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>IIIT Allahabad &nbsp;·&nbsp; Project No. 8</span>
+    <span>7 / 9</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 8 ==================== -->
+<section class="slide">
+  <div class="top-bar"></div>
+  <div class="slide-inner">
+    <div class="eyebrow">ACM WINTER SCHOOL 2026 / PROJECT PROPOSAL</div>
+    <div class="slide-title">Execution plan and team responsibilities</div>
+    <div class="slide-subtitle">Show that the proposed work is achievable within the available project period.</div>
+
+    <div class="content" style="justify-content: space-between; margin-bottom: 4pt;">
+      <div class="section-mini-label">PROJECT MILESTONES</div>
+      <div class="milestone-row">
+        <div class="ms-card">
+          <div class="card-label">1. SETUP</div>
+          <div class="ms-date">[Date]</div>
+          <div class="card-text sm">Repo scaffold, 3-split harness &amp; 50-sample SQuAD 2.0 / VizWiz smoke test.</div>
+        </div>
+        <div class="ms-card">
+          <div class="card-label">2. PROTOTYPE</div>
+          <div class="ms-date">[Date]</div>
+          <div class="card-text sm">Full 3-axis NLI/VLM scoring, cascade gating &amp; Mondrian CRC pipeline.</div>
+        </div>
+        <div class="ms-card">
+          <div class="card-label">3. EVALUATION</div>
+          <div class="ms-date">[Date]</div>
+          <div class="card-text sm">4-backbone sweeps, 5 ablations, Cohen's κ &amp; significance tests.</div>
+        </div>
+        <div class="ms-card">
+          <div class="card-label">4. DELIVERY</div>
+          <div class="ms-date">[Date]</div>
+          <div class="card-text sm">Live demo, reproducible code, 300-DPI figures &amp; final report.</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card" style="padding: 12pt 14pt;">
+          <div class="card-label">TEAM RESPONSIBILITIES</div>
+          <ul class="resp-list">
+            <li><strong>[Member 1]:</strong> dataset preparation, conflict injection &amp; baselines</li>
+            <li><strong>[Member 2]:</strong> 3-axis scoring, cascade &amp; Mondrian CRC implementation</li>
+            <li><strong>[Member 3]:</strong> evaluation, ablations, plotting &amp; documentation</li>
+          </ul>
+        </div>
+        <div class="card" style="padding: 12pt 14pt;">
+          <div class="card-label">RISKS &amp; MITIGATION</div>
+          <div class="card-text sm">
+            <strong>API rate limits &amp; T4 VRAM:</strong> deterministic JSONL/Parquet caching, RPM backoff, and 4-bit quantization on Colab T4.<br><br>
+            <strong>Small-<span class="code">n_g</span> calibration variance:</strong> report <span class="code">|D_cal|</span> sensitivity sweep and conservative abstention trade-off explicitly.
+          </div>
+        </div>
+      </div>
+
+      <div class="callout" style="padding: 11pt 15pt;">
+        <div class="card-text" style="font-size: 11.6pt; text-align: center;">
+          <strong>TruthMeter-MM</strong> delivers a training-free, black-box multimodal abstention framework uniting <strong>formal per-language risk bounds</strong>, <strong>3-axis visual–textual conflict attribution</strong>, and <strong>cost-adaptive semantic sampling</strong>.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>IIIT Allahabad &nbsp;·&nbsp; Project No. 8</span>
+    <span>8 / 9</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 9 ==================== -->
+<section class="slide">
+  <div class="top-bar"></div>
+  <div class="slide-inner">
+    <div class="eyebrow">ACM WINTER SCHOOL 2026 / PRELIMINARY RESULTS</div>
+    <div class="slide-title">Preliminary empirical validation</div>
+    <div class="slide-subtitle" style="margin-bottom: 9pt;">Verified 5-seed results across 850+ cached queries (Llama-3.1-8B &amp; Qwen2.5-VL-7B on Colab T4 + Gemini/Groq APIs).</div>
+
+    <div class="content" style="margin-bottom: 0; overflow: hidden;">
+      <div class="s9-grid">
+        <div class="fig-card">
+          <div class="card-label">A. CONFLICT STRESS (HOTPOTQA 0/20/50%, LLAMA-3.1-8B)</div>
+          <div class="fig-img-wrap">
+            <img class="fig-img" src="../outputs/paper/final_report/figures/conflict_stress_bars.png" alt="Conflict Stress Test Bars">
+          </div>
+          <div class="fig-caption">
+            Lowest AURC at <strong>0% (0.273)</strong> and <strong>20% (0.232)</strong> conflict vs. single-axis &amp; SE baselines.
+          </div>
+        </div>
+
+        <div class="fig-card">
+          <div class="card-label">B. COST-VS-AURC PARETO FRONTIER (EN/HI/TA, N=300)</div>
+          <div class="fig-img-wrap">
+            <img class="fig-img" src="../outputs/paper/colab_llama31_parity/figures/cost_aurc_pareto.png" alt="Cost vs AURC Pareto Frontier">
+          </div>
+          <div class="fig-caption">
+            Cascade trades sampling cost (<strong>1×→6×</strong>) for AURC, cutting Stage-2 token cost by <strong>58.6%</strong>.
+          </div>
+        </div>
+
+        <div class="fig-card">
+          <div class="card-label">C. CROSS-LINGUAL CALIBRATION PARITY (EN/HI/TA, N=300)</div>
+          <div class="fig-img-wrap">
+            <img class="fig-img" src="../outputs/paper/final_report/figures/cross_lingual_parity.png" alt="Cross-Lingual Calibration Parity">
+          </div>
+          <div class="fig-caption">
+            Mondrian CRC aligns EN/HI/TA risk near <strong>α = 0.10</strong> without naive EN over-abstention.
+          </div>
+        </div>
+
+        <div class="fig-card">
+          <div class="card-label">D. RELIABILITY &amp; FINITE-SAMPLE CRC CONVERGENCE (N=300)</div>
+          <div class="fig-img-wrap">
+            <img class="fig-img" src="../outputs/paper/colab_llama31_parity/figures/cal_size_and_reliability.png" alt="Reliability and CRC Convergence">
+          </div>
+          <div class="fig-caption">
+            Calibrated confidence (<strong>ECE = 0.151</strong>); test risk strictly <strong>≤ α = 0.10</strong> for <span class="code">|D_cal| = 10→100</span>.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>IIIT Allahabad &nbsp;·&nbsp; Project No. 8</span>
+    <span>9 / 9</span>
+  </div>
+</section>
+
+</body>
+</html>

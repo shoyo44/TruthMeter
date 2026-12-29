@@ -1,0 +1,48 @@
+# Backbone and auxiliary API model registry (no secrets stored here)
+backbones:
+  llama31_8b_instruct:
+    provider: "huggingface_local"
+    compute: "colab_t4"
+    model_id: "meta-llama/Llama-3.1-8B-Instruct"
+    multimodal: false
+    supports_logprobs: true
+
+  qwen25_vl_7b_instruct:
+    provider: "huggingface_local"
+    compute: "colab_t4"
+    model_id: "Qwen/Qwen2.5-VL-7B-Instruct"
+    multimodal: true
+    supports_logprobs: true
+
+  gemini_35_flash_lite:
+    provider: "gemini"
+    compute: "api"
+    model_id: "gemini-3.5-flash-lite"
+    api_key_env: "GEMINI_API_KEY"
+    multimodal: true
+    supports_logprobs: false
+    min_interval_sec: 4.5
+    max_retries: 5
+
+  groq_gpt_oss_120b:
+    provider: "openai_compat"
+    compute: "api"
+    model_id: "openai/gpt-oss-120b"
+    base_url: "https://api.groq.com/openai/v1"
+    api_key_env: "GROQ_API_KEY"
+    reasoning_effort: "low"
+    multimodal: false
+    supports_logprobs: false
+    min_interval_sec: 2.1
+    max_retries: 5
+
+auxiliary_services:
+  sarvam_translate:
+    endpoint: "https://api.sarvam.ai/translate"
+    model_id: "mayura:v1"
+    api_key_env: "SARVAM_API_KEY"
+
+  sarvam_stt:
+    endpoint: "https://api.sarvam.ai/speech-to-text"
+    model_id: "saaras:v3"
+    api_key_env: "SARVAM_API_KEY"

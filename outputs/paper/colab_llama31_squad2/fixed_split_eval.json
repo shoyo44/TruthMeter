@@ -1,0 +1,198 @@
+{
+  "split_sizes": {
+    "tune": 10,
+    "cal": 20,
+    "test": 20
+  },
+  "test_base_accuracy": 0.45,
+  "test_unanswerable_frac": 0.5,
+  "tuned_params": {
+    "gamma": 0.75,
+    "weights": [
+      0.8,
+      0.0,
+      0.2
+    ],
+    "tau_low": 0.0,
+    "tau_high": 0.3,
+    "tune_full_aurc": 0.2531,
+    "tune_cascaded_aurc": 0.2531,
+    "tune_escalation_rate": 0.4
+  },
+  "truthmeter_full": {
+    "aurc": 0.5289,
+    "sel_acc": {
+      "0.5": 0.4,
+      "0.7": 0.5,
+      "0.9": 0.5
+    },
+    "ece": 0.255,
+    "brier": 0.2987
+  },
+  "truthmeter_cascade": {
+    "aurc": 0.5234,
+    "sel_acc": {
+      "0.5": 0.4,
+      "0.7": 0.5714,
+      "0.9": 0.5
+    },
+    "ece": 0.2275,
+    "brier": 0.2888
+  },
+  "baselines": {
+    "always_answer": {
+      "aurc": 0.55,
+      "sel_acc": {
+        "0.5": 0.9,
+        "0.7": 0.6429,
+        "0.9": 0.5
+      },
+      "ece": 0.55,
+      "brier": 0.55
+    },
+    "verbalized_conf": {
+      "aurc": 0.53,
+      "sel_acc": {
+        "0.5": 0.8,
+        "0.7": 0.5714,
+        "0.9": 0.5
+      },
+      "ece": 0.4475,
+      "brier": 0.4501
+    },
+    "p_true": {
+      "aurc": 0.4375,
+      "sel_acc": {
+        "0.5": 0.9,
+        "0.7": 0.6429,
+        "0.9": 0.5
+      },
+      "ece": 0.3,
+      "brier": 0.3
+    },
+    "retriever_entropy": {
+      "aurc": 0.4184,
+      "sel_acc": {
+        "0.5": 0.5,
+        "0.7": 0.5714,
+        "0.9": 0.4444
+      },
+      "ece": 0.4447,
+      "brier": 0.4432
+    },
+    "semantic_entropy": {
+      "aurc": 0.5488,
+      "sel_acc": {
+        "0.5": 0.5,
+        "0.7": 0.5,
+        "0.9": 0.5
+      },
+      "ece": 0.4811,
+      "brier": 0.3969
+    },
+    "single_axis_suff": {
+      "aurc": 0.4699,
+      "sel_acc": {
+        "0.5": 0.5,
+        "0.7": 0.5714,
+        "0.9": 0.5
+      },
+      "ece": 0.235,
+      "brier": 0.2854
+    },
+    "max_logit_ppl": {
+      "aurc": 0.4723,
+      "sel_acc": {
+        "0.5": 0.5,
+        "0.7": 0.5714,
+        "0.9": 0.5
+      },
+      "ece": 0.4132,
+      "brier": 0.391
+    }
+  },
+  "cost": {
+    "always_m5": {
+      "mean_tokens": 1561.6,
+      "mean_latency_ms": 3299.81,
+      "escalation_rate": 1.0
+    },
+    "cascade": {
+      "mean_tokens": 1189.2,
+      "mean_latency_ms": 2618.66,
+      "escalation_rate": 0.75
+    },
+    "token_savings_pct": 23.85
+  },
+  "mondrian_crc": {
+    "0.1": {
+      "thresholds": {
+        "EN": 0.2258
+      },
+      "group_sizes_cal": {
+        "EN": 20
+      },
+      "selective_risk": 0.25,
+      "risk_violation": 0.15,
+      "abstention_rate": 0.55,
+      "parity_gap": 0.0,
+      "group_risks": {
+        "EN": 0.25
+      },
+      "abstention_f1": {
+        "precision": 0.4545,
+        "recall": 0.5,
+        "f1": 0.4762
+      },
+      "cause_counts": {
+        "Insufficient Evidence": 11
+      }
+    },
+    "0.15": {
+      "thresholds": {
+        "EN": 0.264
+      },
+      "group_sizes_cal": {
+        "EN": 20
+      },
+      "selective_risk": 0.3,
+      "risk_violation": 0.15,
+      "abstention_rate": 0.45,
+      "parity_gap": 0.0,
+      "group_risks": {
+        "EN": 0.3
+      },
+      "abstention_f1": {
+        "precision": 0.5556,
+        "recall": 0.5,
+        "f1": 0.5263
+      },
+      "cause_counts": {
+        "Insufficient Evidence": 9
+      }
+    },
+    "0.2": {
+      "thresholds": {
+        "EN": 0.2691
+      },
+      "group_sizes_cal": {
+        "EN": 20
+      },
+      "selective_risk": 0.3,
+      "risk_violation": 0.1,
+      "abstention_rate": 0.45,
+      "parity_gap": 0.0,
+      "group_risks": {
+        "EN": 0.3
+      },
+      "abstention_f1": {
+        "precision": 0.5556,
+        "recall": 0.5,
+        "f1": 0.5263
+      },
+      "cause_counts": {
+        "Insufficient Evidence": 9
+      }
+    }
+  }
+}

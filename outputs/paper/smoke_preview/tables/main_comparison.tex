@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\caption{Main selective prediction and risk-control comparison.}
+\label{tab:main_comparison}
+\begin{tabular}{lccccc}
+\toprule
+Method & AURC $\downarrow$ & SelAcc@70 $\uparrow$ & ECE $\downarrow$ & Brier $\downarrow$ & Risk Viol. $\downarrow$ \\
+\midrule
+R\_suff & \textbf{0.4609} & 0.4769 & 0.3188 & 0.3233 & 0.0337 \\
+R\_conf & 0.5628 & 0.5231 & 0.4503 & 0.4407 & 0.0147 \\
+R\_unc & 0.5723 & 0.4462 & 0.3771 & 0.3777 & 0.0021 \\
+R\_suff+R\_conf & 0.4720 & 0.4769 & 0.2986 & 0.3196 & 0.0337 \\
+R\_suff+R\_unc & 0.4733 & 0.4769 & 0.2792 & 0.2933 & 0.0337 \\
+R\_conf+R\_unc & 0.5998 & 0.4615 & 0.4293 & 0.4314 & 0.0126 \\
+Full\_3Axis & 0.4915 & 0.4769 & 0.2835 & 0.3103 & 0.0337 \\
+\bottomrule
+\end{tabular}
+\end{table}

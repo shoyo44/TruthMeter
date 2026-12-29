@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "truthmeter-mm"
+version = "0.1.0"
+description = "Black-box multimodal and cross-lingual Conformal Risk Control abstention with explicit visual-textual conflict attribution."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "scipy",
+    "scikit-learn",
+    "pandas",
+    "pyarrow",
+    "pydantic>=2.0",
+    "python-dotenv",
+    "PyYAML",
+    "tqdm",
+    "httpx",
+    "requests",
+    "Pillow",
+    "tenacity",
+]
+
+[project.optional-dependencies]
+api = ["google-genai", "openai"]
+data = ["datasets"]
+plots = ["matplotlib", "seaborn"]
+nli = ["torch", "transformers", "sentence-transformers"]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+include = ["truthmeter*", "data_prep*", "inference*", "scoring*", "conformal*", "eval*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-ra"

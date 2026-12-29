@@ -1,0 +1,334 @@
+{
+  "suites": {
+    "Llama-3.1-8B / SQuAD 2.0": {
+      "file": "llama31_8b_ungated_squad2_clean.jsonl",
+      "n_records": 50,
+      "full_3axis_aurc_mean": 0.4929,
+      "full_3axis_aurc_std": 0.082,
+      "r_unc_aurc_mean": 0.4577,
+      "r_suff_aurc_mean": 0.4543,
+      "full_3axis_sel70_mean": 0.4923,
+      "full_3axis_ece_mean": 0.3435,
+      "full_3axis_risk_viol_mean": 0.0874,
+      "token_savings_pct": 23.85
+    },
+    "Qwen2.5-VL-7B / VizWiz": {
+      "file": "qwen25_vl_7b_vizwiz_clean.jsonl",
+      "n_records": 50,
+      "full_3axis_aurc_mean": 0.5724,
+      "full_3axis_aurc_std": 0.1062,
+      "r_unc_aurc_mean": 0.4859,
+      "r_suff_aurc_mean": 0.647,
+      "full_3axis_sel70_mean": 0.4154,
+      "full_3axis_ece_mean": 0.2257,
+      "full_3axis_risk_viol_mean": 0.0232,
+      "token_savings_pct": 83.3
+    },
+    "Llama-3.1-8B / EN-HI-TA (300)": {
+      "file": "llama31_8b_parity_en_hi_ta.jsonl",
+      "n_records": 300,
+      "full_3axis_aurc_mean": 0.4683,
+      "full_3axis_aurc_std": 0.0613,
+      "r_unc_aurc_mean": 0.4884,
+      "r_suff_aurc_mean": 0.5089,
+      "full_3axis_sel70_mean": 0.4762,
+      "full_3axis_ece_mean": 0.1512,
+      "full_3axis_risk_viol_mean": 0.0083,
+      "token_savings_pct": 0.0
+    },
+    "Gemini-3.5-FL / SQuAD 2.0": {
+      "file": "smoke_squad2_gemini.jsonl",
+      "n_records": 25,
+      "full_3axis_aurc_mean": 0.4113,
+      "full_3axis_aurc_std": 0.1368,
+      "r_unc_aurc_mean": 0.5178,
+      "r_suff_aurc_mean": 0.3808,
+      "full_3axis_sel70_mean": 0.5429,
+      "full_3axis_ece_mean": 0.3551,
+      "full_3axis_risk_viol_mean": 0.0,
+      "token_savings_pct": 83.31
+    },
+    "Gemini-3.5-FL / VizWiz": {
+      "file": "smoke_vizwiz_gemini.jsonl",
+      "n_records": 25,
+      "full_3axis_aurc_mean": 0.6213,
+      "full_3axis_aurc_std": 0.1271,
+      "r_unc_aurc_mean": 0.6253,
+      "r_suff_aurc_mean": 0.7474,
+      "full_3axis_sel70_mean": 0.4,
+      "full_3axis_ece_mean": 0.2712,
+      "full_3axis_risk_viol_mean": 0.0711,
+      "token_savings_pct": 0.0
+    },
+    "Qwen2.5-VL-7B / ChartQA": {
+      "file": "qwen25_vl_7b_chartqa_clean.jsonl",
+      "n_records": 100,
+      "full_3axis_aurc_mean": 0.4542,
+      "full_3axis_aurc_std": 0.029,
+      "r_unc_aurc_mean": 0.4384,
+      "r_suff_aurc_mean": 0.6162,
+      "full_3axis_sel70_mean": 0.4786,
+      "full_3axis_ece_mean": 0.2288,
+      "full_3axis_risk_viol_mean": 0.0,
+      "token_savings_pct": 0.0
+    },
+    "Llama-3.1-8B / HotpotQA-0%": {
+      "file": "llama31_8b_hotpot_conflict0.jsonl",
+      "n_records": 100,
+      "full_3axis_aurc_mean": 0.2729,
+      "full_3axis_aurc_std": 0.0615,
+      "r_unc_aurc_mean": 0.2874,
+      "r_suff_aurc_mean": 0.2875,
+      "full_3axis_sel70_mean": 0.7111,
+      "full_3axis_ece_mean": 0.2376,
+      "full_3axis_risk_viol_mean": 0.0677,
+      "token_savings_pct": 26.88
+    },
+    "Llama-3.1-8B / HotpotQA-50%": {
+      "file": "llama31_8b_hotpot_conflict50.jsonl",
+      "n_records": 100,
+      "full_3axis_aurc_mean": 0.3645,
+      "full_3axis_aurc_std": 0.082,
+      "r_unc_aurc_mean": 0.3127,
+      "r_suff_aurc_mean": 0.3198,
+      "full_3axis_sel70_mean": 0.6357,
+      "full_3axis_ece_mean": 0.2657,
+      "full_3axis_risk_viol_mean": 0.035,
+      "token_savings_pct": 24.21
+    }
+  },
+  "ablations": {
+    "conflict_stress": {
+      "alpha": 0.1,
+      "seeds": [
+        42,
+        101,
+        202,
+        303,
+        404
+      ],
+      "by_rate": {
+        "0%": {
+          "rate": 0.0,
+          "aurc": {
+            "truthmeter_mm": {
+              "mean": 0.2729082850371406,
+              "std": 0.06145481111865973,
+              "n": 5.0
+            },
+            "semantic_entropy": {
+              "mean": 0.28743446363996206,
+              "std": 0.06506511684763419,
+              "n": 5.0
+            },
+            "verbalized_conf": {
+              "mean": 0.32097304404996707,
+              "std": 0.02965657397683367,
+              "n": 5.0
+            },
+            "p_true": {
+              "mean": 0.2941485864562787,
+              "std": 0.01987994350270286,
+              "n": 5.0
+            },
+            "single_axis_suff": {
+              "mean": 0.336177734392033,
+              "std": 0.12333289942520075,
+              "n": 5.0
+            }
+          },
+          "risk_violation": {
+            "mean": 0.06769230769230769,
+            "std": 0.09313376804801697,
+            "n": 5.0
+          },
+          "conflict_attribution_acc": null
+        },
+        "20%": {
+          "rate": 0.2,
+          "aurc": {
+            "truthmeter_mm": {
+              "mean": 0.23154299968290534,
+              "std": 0.03347866168221188,
+              "n": 5.0
+            },
+            "semantic_entropy": {
+              "mean": 0.24080965272203247,
+              "std": 0.022817859879483145,
+              "n": 5.0
+            },
+            "verbalized_conf": {
+              "mean": 0.314,
+              "std": 0.016355427233796106,
+              "n": 5.0
+            },
+            "p_true": {
+              "mean": 0.296,
+              "std": 0.026076809620810586,
+              "n": 5.0
+            },
+            "single_axis_suff": {
+              "mean": 0.39260377620811565,
+              "std": 0.07005378121632291,
+              "n": 5.0
+            }
+          },
+          "risk_violation": {
+            "mean": 0.004999999999999999,
+            "std": 0.011180339887498947,
+            "n": 5.0
+          },
+          "conflict_attribution_acc": {
+            "mean": 0.18571428571428572,
+            "std": 0.25555062599997597,
+            "n": 5.0
+          }
+        },
+        "50%": {
+          "rate": 0.5,
+          "aurc": {
+            "truthmeter_mm": {
+              "mean": 0.3644800130815217,
+              "std": 0.08198802356735362,
+              "n": 5.0
+            },
+            "semantic_entropy": {
+              "mean": 0.312697153813655,
+              "std": 0.033114090766129235,
+              "n": 5.0
+            },
+            "verbalized_conf": {
+              "mean": 0.34137499999999993,
+              "std": 0.011712706775122443,
+              "n": 5.0
+            },
+            "p_true": {
+              "mean": 0.34762499999999996,
+              "std": 0.01461351044410615,
+              "n": 5.0
+            },
+            "single_axis_suff": {
+              "mean": 0.3886121914567289,
+              "std": 0.07436291732376611,
+              "n": 5.0
+            }
+          },
+          "risk_violation": {
+            "mean": 0.03499999999999999,
+            "std": 0.028504385627478444,
+            "n": 5.0
+          },
+          "conflict_attribution_acc": {
+            "mean": 0.3391304347826087,
+            "std": 0.4766772199535911,
+            "n": 5.0
+          }
+        }
+      }
+    },
+    "cross_lingual_parity": {
+      "source_group": "EN",
+      "alpha": 0.1,
+      "groups": [
+        "EN",
+        "HI",
+        "TA"
+      ],
+      "seeds": [
+        42,
+        101,
+        202,
+        303,
+        404
+      ],
+      "naive_transfer": {
+        "group_risks": {
+          "EN": {
+            "mean": 0.065,
+            "std": 0.02850438562747845,
+            "n": 5.0
+          },
+          "HI": {
+            "mean": 0.030000000000000006,
+            "std": 0.0447213595499958,
+            "n": 5.0
+          },
+          "TA": {
+            "mean": 0.035,
+            "std": 0.041833001326703784,
+            "n": 5.0
+          }
+        },
+        "group_violations": {
+          "EN": {
+            "mean": 0.0,
+            "std": 0.0,
+            "n": 5.0
+          },
+          "HI": {
+            "mean": 0.0,
+            "std": 0.0,
+            "n": 5.0
+          },
+          "TA": {
+            "mean": 0.0,
+            "std": 0.0,
+            "n": 5.0
+          }
+        },
+        "parity_gap": {
+          "mean": 0.05500000000000001,
+          "std": 0.03259601202601325,
+          "n": 5.0
+        }
+      },
+      "mondrian_crc": {
+        "group_risks": {
+          "EN": {
+            "mean": 0.065,
+            "std": 0.02850438562747845,
+            "n": 5.0
+          },
+          "HI": {
+            "mean": 0.13,
+            "std": 0.09082951062292476,
+            "n": 5.0
+          },
+          "TA": {
+            "mean": 0.10500000000000001,
+            "std": 0.05123475382979799,
+            "n": 5.0
+          }
+        },
+        "group_violations": {
+          "EN": {
+            "mean": 0.0,
+            "std": 0.0,
+            "n": 5.0
+          },
+          "HI": {
+            "mean": 0.049999999999999996,
+            "std": 0.06123724356957946,
+            "n": 5.0
+          },
+          "TA": {
+            "mean": 0.024999999999999994,
+            "std": 0.024999999999999994,
+            "n": 5.0
+          }
+        },
+        "parity_gap": {
+          "mean": 0.13,
+          "std": 0.059686681931566614,
+          "n": 5.0
+        }
+      },
+      "parity_gap_wilcoxon": {
+        "statistic": 1.0,
+        "p_value": 0.125
+      }
+    }
+  },
+  "human_audit_csv": "D:\\Projects\\TruthMeter\\outputs\\paper\\final_report\\human_audit_150.csv",
+  "human_audit_rows": 150
+}

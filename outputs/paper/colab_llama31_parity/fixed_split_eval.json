@@ -1,0 +1,248 @@
+{
+  "split_sizes": {
+    "tune": 60,
+    "cal": 120,
+    "test": 120
+  },
+  "test_base_accuracy": 0.375,
+  "test_unanswerable_frac": 0.5,
+  "tuned_params": {
+    "gamma": 0.0,
+    "weights": [
+      0.0,
+      0.2,
+      0.8
+    ],
+    "tau_low": 0.0,
+    "tau_high": 1.0,
+    "tune_full_aurc": 0.3593,
+    "tune_cascaded_aurc": 0.3593,
+    "tune_escalation_rate": 1.0
+  },
+  "truthmeter_full": {
+    "aurc": 0.5063,
+    "sel_acc": {
+      "0.5": 0.4833,
+      "0.7": 0.4167,
+      "0.9": 0.3796
+    },
+    "ece": 0.1777,
+    "brier": 0.2502
+  },
+  "truthmeter_cascade": {
+    "aurc": 0.5063,
+    "sel_acc": {
+      "0.5": 0.4833,
+      "0.7": 0.4167,
+      "0.9": 0.3796
+    },
+    "ece": 0.1777,
+    "brier": 0.2502
+  },
+  "baselines": {
+    "always_answer": {
+      "aurc": 0.625,
+      "sel_acc": {
+        "0.5": 0.6167,
+        "0.7": 0.4643,
+        "0.9": 0.4167
+      },
+      "ece": 0.625,
+      "brier": 0.625
+    },
+    "verbalized_conf": {
+      "aurc": 0.623,
+      "sel_acc": {
+        "0.5": 0.5167,
+        "0.7": 0.4524,
+        "0.9": 0.3889
+      },
+      "ece": 0.5628,
+      "brier": 0.5589
+    },
+    "p_true": {
+      "aurc": 0.5146,
+      "sel_acc": {
+        "0.5": 0.6,
+        "0.7": 0.4762,
+        "0.9": 0.4167
+      },
+      "ece": 0.2583,
+      "brier": 0.2583
+    },
+    "retriever_entropy": {
+      "aurc": 0.6103,
+      "sel_acc": {
+        "0.5": 0.3667,
+        "0.7": 0.369,
+        "0.9": 0.3519
+      },
+      "ece": 0.3681,
+      "brier": 0.3695
+    },
+    "semantic_entropy": {
+      "aurc": 0.5283,
+      "sel_acc": {
+        "0.5": 0.5167,
+        "0.7": 0.4524,
+        "0.9": 0.4074
+      },
+      "ece": 0.2174,
+      "brier": 0.2764
+    },
+    "single_axis_suff": {
+      "aurc": 0.6103,
+      "sel_acc": {
+        "0.5": 0.3667,
+        "0.7": 0.369,
+        "0.9": 0.3519
+      },
+      "ece": 0.3681,
+      "brier": 0.3695
+    },
+    "max_logit_ppl": {
+      "aurc": 0.5333,
+      "sel_acc": {
+        "0.5": 0.4667,
+        "0.7": 0.4048,
+        "0.9": 0.3796
+      },
+      "ece": 0.4327,
+      "brier": 0.4169
+    }
+  },
+  "cost": {
+    "always_m5": {
+      "mean_tokens": 1970.88,
+      "mean_latency_ms": 10381.85,
+      "escalation_rate": 1.0
+    },
+    "cascade": {
+      "mean_tokens": 1970.88,
+      "mean_latency_ms": 10381.85,
+      "escalation_rate": 1.0
+    },
+    "token_savings_pct": 0.0
+  },
+  "mondrian_crc": {
+    "0.05": {
+      "thresholds": {
+        "EN": 0.0074,
+        "HI": 0.0079,
+        "TA": 0.164
+      },
+      "group_sizes_cal": {
+        "EN": 40,
+        "HI": 40,
+        "TA": 40
+      },
+      "selective_risk": 0.0167,
+      "risk_violation": 0.0,
+      "abstention_rate": 0.9583,
+      "parity_gap": 0.025,
+      "group_risks": {
+        "EN": 0.025,
+        "HI": 0.0,
+        "TA": 0.025
+      },
+      "abstention_f1": {
+        "precision": 0.5043,
+        "recall": 0.9667,
+        "f1": 0.6629
+      },
+      "cause_counts": {
+        "Conflicting Evidence": 24,
+        "High Reasoning Uncertainty": 91
+      }
+    },
+    "0.1": {
+      "thresholds": {
+        "EN": 0.163,
+        "HI": 0.4472,
+        "TA": 0.3346
+      },
+      "group_sizes_cal": {
+        "EN": 40,
+        "HI": 40,
+        "TA": 40
+      },
+      "selective_risk": 0.075,
+      "risk_violation": 0.0,
+      "abstention_rate": 0.8,
+      "parity_gap": 0.075,
+      "group_risks": {
+        "EN": 0.1,
+        "HI": 0.1,
+        "TA": 0.025
+      },
+      "abstention_f1": {
+        "precision": 0.5312,
+        "recall": 0.85,
+        "f1": 0.6538
+      },
+      "cause_counts": {
+        "High Reasoning Uncertainty": 85,
+        "Conflicting Evidence": 11
+      }
+    },
+    "0.15": {
+      "thresholds": {
+        "EN": 0.1901,
+        "HI": 0.4791,
+        "TA": 0.5314
+      },
+      "group_sizes_cal": {
+        "EN": 40,
+        "HI": 40,
+        "TA": 40
+      },
+      "selective_risk": 0.15,
+      "risk_violation": 0.0,
+      "abstention_rate": 0.7167,
+      "parity_gap": 0.075,
+      "group_risks": {
+        "EN": 0.2,
+        "HI": 0.125,
+        "TA": 0.125
+      },
+      "abstention_f1": {
+        "precision": 0.5,
+        "recall": 0.7167,
+        "f1": 0.589
+      },
+      "cause_counts": {
+        "High Reasoning Uncertainty": 79,
+        "Conflicting Evidence": 7
+      }
+    },
+    "0.2": {
+      "thresholds": {
+        "EN": 0.4174,
+        "HI": 0.6638,
+        "TA": 0.6486
+      },
+      "group_sizes_cal": {
+        "EN": 40,
+        "HI": 40,
+        "TA": 40
+      },
+      "selective_risk": 0.2,
+      "risk_violation": 0.0,
+      "abstention_rate": 0.5833,
+      "parity_gap": 0.075,
+      "group_risks": {
+        "EN": 0.25,
+        "HI": 0.175,
+        "TA": 0.175
+      },
+      "abstention_f1": {
+        "precision": 0.5429,
+        "recall": 0.6333,
+        "f1": 0.5846
+      },
+      "cause_counts": {
+        "High Reasoning Uncertainty": 70
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\caption{Cross-backbone TruthMeter-MM (Full 3-Axis) 5-seed summary across real cached benchmarks ($\alpha=0.10$).}
+\label{tab:cross_backbone}
+\begin{tabular}{lccccc}
+\toprule
+Method & AURC $\downarrow$ & SelAcc@70 $\uparrow$ & ECE $\downarrow$ & Brier $\downarrow$ & Risk Viol. $\downarrow$ \\
+\midrule
+Llama-3.1-8B / SQuAD 2.0 & 0.4929 & 0.4923 & 0.3435 & 0.3261 & 0.0874 \\
+Qwen2.5-VL-7B / VizWiz & 0.5724 & 0.4154 & 0.2257 & 0.2453 & 0.0232 \\
+Llama-3.1-8B / EN-HI-TA (300) & 0.4683 & 0.4762 & 0.1512 & 0.2462 & 0.0083 \\
+Gemini-3.5-FL / SQuAD 2.0 & 0.4113 & 0.5429 & 0.3551 & 0.3148 & 0.0000 \\
+Gemini-3.5-FL / VizWiz & 0.6213 & 0.4000 & 0.2712 & 0.2509 & 0.0711 \\
+Qwen2.5-VL-7B / ChartQA & 0.4542 & 0.4786 & 0.2288 & 0.2667 & 0.0000 \\
+Llama-3.1-8B / HotpotQA-0\% & \textbf{0.2729} & 0.7111 & 0.2376 & 0.2541 & 0.0677 \\
+Llama-3.1-8B / HotpotQA-50\% & 0.3645 & 0.6357 & 0.2657 & 0.2886 & 0.0350 \\
+\bottomrule
+\end{tabular}
+\end{table}

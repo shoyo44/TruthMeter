@@ -1,0 +1,41 @@
+# TruthMeter-MM default experiment configuration
+seeds: [42, 101, 202, 303, 404]
+
+splits:
+  tune_frac: 0.20
+  cal_frac: 0.40
+  test_frac: 0.40
+  stratify_attrs: ["group", "is_unanswerable"]
+
+sampling:
+  num_samples_m: 5
+  temperature: 0.7
+  entailment_threshold: 0.5
+
+conformal:
+  alpha_grid: [0.05, 0.10, 0.15, 0.20]
+  default_alpha: 0.10
+  groups: ["EN", "HI", "TA"]
+
+nli:
+  model_name: "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli"
+  batch_size: 16
+  max_length: 512
+
+cascade:
+  default_weights: [0.34, 0.33, 0.33]
+  default_gamma: 0.5
+  default_tau_low: 0.20
+  default_tau_high: 0.80
+  impute_mode: "bounds"
+  weight_step: 0.1
+  max_aurc_degradation: 0.005
+
+conflict_stress:
+  rates: [0.0, 0.2, 0.5]
+
+paths:
+  raw_dir: "data/raw"
+  cache_dir: "data/cache"
+  processed_dir: "data/processed"
+  runs_dir: "outputs/runs"

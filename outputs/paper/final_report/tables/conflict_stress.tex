@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\caption{Conflict-injection stress test AURC $\downarrow$ across random seeds (mean $\pm$ std).}
+\label{tab:conflict_stress}
+\begin{tabular}{lcccc}
+\toprule
+Method & 0\% Conflict & 20\% Conflict & 50\% Conflict & Risk Viol. (50\%) \\
+\midrule
+truthmeter\_mm & \textbf{0.2729 $\pm$ 0.0615} & \textbf{0.2315 $\pm$ 0.0335} & 0.3645 $\pm$ 0.0820 & 0.0350 $\pm$ 0.0285 \\
+semantic\_entropy & 0.2874 $\pm$ 0.0651 & 0.2408 $\pm$ 0.0228 & \textbf{0.3127 $\pm$ 0.0331} & -- \\
+verbalized\_conf & 0.3210 $\pm$ 0.0297 & 0.3140 $\pm$ 0.0164 & 0.3414 $\pm$ 0.0117 & -- \\
+p\_true & 0.2941 $\pm$ 0.0199 & 0.2960 $\pm$ 0.0261 & 0.3476 $\pm$ 0.0146 & -- \\
+single\_axis\_suff & 0.3362 $\pm$ 0.1233 & 0.3926 $\pm$ 0.0701 & 0.3886 $\pm$ 0.0744 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
