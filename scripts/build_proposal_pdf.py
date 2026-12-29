@@ -1,4 +1,4 @@
-"""Render TruthMeter-MM 9-slide HTML deck to PDF via headless Edge and verify geometry."""
+"""Render TruthMeter-MM 10-slide HTML deck to PDF via headless Edge and verify geometry."""
 
 from __future__ import annotations
 
@@ -44,8 +44,8 @@ def build_pdf() -> None:
             f"size={rect.width:.1f}x{rect.height:.1f} pt | "
             f"bytes={PDF_PATH.stat().st_size}"
         )
-        if page_count != 9:
-            raise RuntimeError(f"Expected exactly 9 pages, got {page_count}.")
+        if page_count != 10:
+            raise RuntimeError(f"Expected exactly 10 pages, got {page_count}.")
         if abs(rect.width - 960.0) > 1.5 or abs(rect.height - 540.0) > 1.5:
             raise RuntimeError(
                 f"Expected 960x540 pt pages, got {rect.width:.1f}x{rect.height:.1f} pt."
