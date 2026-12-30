@@ -13,8 +13,13 @@ from eval.metrics import (
     compute_aurc,
     compute_brier,
     compute_cross_lingual_parity_gap,
+    compute_e_aurc,
     compute_ece,
+    compute_error_detection_metrics,
+    compute_worst_group_metrics,
+    empirical_coverage,
     empirical_risk_violation,
+    max_coverage_at_risk,
     selective_accuracy_at_coverage,
     summarize_cost,
 )
@@ -25,9 +30,12 @@ from eval.significance import (
 )
 from scoring.baselines import (
     always_answer_risk,
+    graph_degree_uncertainty_risk,
+    kernel_language_entropy_risk,
     max_logit_perplexity_risk,
     p_true_risk,
     retriever_threshold_risk,
+    selfcheckgpt_consistency_risk,
     semantic_entropy_risk,
     single_axis_sufficiency_risk,
     verbalized_confidence_risk,
@@ -145,3 +153,54 @@ def test_grading_and_multilingual_detection():
     assert detect_text_language("இந்த படம் என்ன காட்டுகிறது?")["lang"] == "TA"
     assert detect_text_language("yeh chart kya dikhata hai")["variant"] == "hinglish"
     assert detect_text_language("indha padam enna sollunga")["variant"] == "tanglish"
+
+
+def test_modern_q1_metrics_and_recent_baselines():
+    # E-AURC: 0 for perfect ranker, > 0 for inverted ranker
+    scores_good = np.array([0.1, 0.2, 0.3, 0.7, 0.8, 0.9])
+    scores_bad = 1.0 - scores_good
+    is_err = np.array([0, 0, 0, 1, 1, 1])
+    assert compute_e_aurc(scores_good, is_err) == pytest.approx(0.0)
+    assert compute_e_aurc(scores_bad, is_err) > 0.2
+
+    # Error-detection AUROC / AUPRC + single-class safety
+    det_good = compute_error_detection_metrics(scores_good, is_err)
+    assert det_good["auroc"] == pytest.approx(1.0)
+    assert det_good["auprc"] == pytest.approx(1.0)
+    det_single = compute_error_detection_metrics([0.2, 0.4], [0, 0])
+    assert det_single["auroc"] is None and det_single["auprc"] is None
+
+    # Coverage @ alpha & worst-group metrics
+    assert empirical_coverage([False, False, True, False]) == pytest.approx(0.75)
+    assert max_coverage_at_risk(scores_good, is_err, alpha=0.0) == pytest.approx(0.5)
+    assert max_coverage_at_risk(scores_bad, is_err, alpha=0.0) == pytest.approx(0.0)
+    wg = compute_worst_group_metrics(
+        {"EN": 0.06, "HI": 0.13, "TA": 0.10},
+        {"EN": 0.20, "HI": 0.30, "TA": 0.24},
+    )
+    assert wg["worst_group_risk"] == pytest.approx(0.13)
+    assert wg["worst_group_coverage"] == pytest.approx(0.20)
+    assert wg["macro_coverage"] == pytest.approx(0.74 / 3.0)
+
+    # Recent black-box baselines: SelfCheckGPT, KLE, Graph Degree Uncertainty
+    same = ["Paris", "Paris", "Paris", "Paris"]
+    disjoint = ["alpha", "beta", "gamma", "delta"]
+    mixed = ["red fox", "red fox jump", "blue sky", "ocean"]
+
+    assert selfcheckgpt_consistency_risk("Paris", same) == pytest.approx(0.0)
+    assert selfcheckgpt_consistency_risk("Paris", disjoint) == pytest.approx(1.0)
+    assert selfcheckgpt_consistency_risk("Paris", []) == pytest.approx(1.0)
+
+    kle_same = kernel_language_entropy_risk(same, cluster_ids=[0, 0, 0, 0])
+    kle_disjoint = kernel_language_entropy_risk(disjoint, cluster_ids=[0, 1, 2, 3])
+    kle_mixed = kernel_language_entropy_risk(mixed, cluster_ids=[0, 0, 1, 2])
+    assert kle_same == pytest.approx(0.0, abs=1e-6)
+    assert kle_disjoint == pytest.approx(1.0, abs=1e-6)
+    assert 0.0 < kle_mixed < 1.0
+
+    gdu_same = graph_degree_uncertainty_risk(same, cluster_ids=[0, 0, 0, 0])
+    gdu_disjoint = graph_degree_uncertainty_risk(disjoint, cluster_ids=[0, 1, 2, 3])
+    gdu_mixed = graph_degree_uncertainty_risk(mixed, cluster_ids=[0, 0, 1, 2])
+    assert gdu_same == pytest.approx(0.0, abs=1e-6)
+    assert gdu_disjoint == pytest.approx(1.0, abs=1e-6)
+    assert 0.0 < gdu_mixed < 1.0

@@ -14,6 +14,10 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from eval.ablations import (
+    _rec_graph_degree_risk,
+    _rec_kle_risk,
+    _rec_selfcheckgpt_risk,
+    _split_records,
     run_conflict_injection_stress,
     run_cross_domain_and_lingual_transfer,
     run_leave_one_axis_out,
@@ -23,6 +27,7 @@ from eval.latex_tables import (
     export_cross_lingual_parity_tex,
     export_main_comparison_tex,
 )
+from eval.metrics import compute_aurc
 from eval.plotting import plot_conflict_stress_bars, plot_cross_lingual_parity
 from truthmeter.pipeline import evaluate_split_records
 from truthmeter.schemas import GenerationRecord
@@ -65,6 +70,19 @@ def main() -> None:
     fig_dir.mkdir(parents=True, exist_ok=True)
     tab_dir.mkdir(parents=True, exist_ok=True)
 
+    def _prefer_scaled(scaled_name: str, fallback_name: str, min_rows: int = 100) -> str:
+        sp = CACHE_DIR / scaled_name
+        if sp.exists():
+            n_lines = sum(1 for l in sp.read_text(encoding="utf-8").splitlines() if l.strip())
+            if n_lines >= min_rows:
+                return scaled_name
+        return fallback_name
+
+    gem_sq_file = _prefer_scaled("gemini_squad2_100.jsonl", "smoke_squad2_gemini.jsonl", 100)
+    gem_vz_file = _prefer_scaled("gemini_vizwiz_100.jsonl", "smoke_vizwiz_gemini.jsonl", 100)
+    gem_sq_lbl = "Gemini-3.5-FL / SQuAD 2.0 (100)" if "100" in gem_sq_file else "Gemini-3.5-FL / SQuAD 2.0 (25)"
+    gem_vz_lbl = "Gemini-3.5-FL / VizWiz (100)" if "100" in gem_vz_file else "Gemini-3.5-FL / VizWiz (25)"
+
     suites = [
         ("Llama-3.1-8B / SQuAD 2.0 (300)", "llama31_8b_squad2_300.jsonl"),
         ("Llama-3.1-8B / HotpotQA-0% (300)", "llama31_8b_hotpot300_conflict0.jsonl"),
@@ -73,8 +91,8 @@ def main() -> None:
         ("Qwen2.5-VL-7B / ChartQA-0% (200)", "qwen25_vl_7b_chartqa200_conflict0.jsonl"),
         ("Qwen2.5-VL-7B / ChartQA-50% (200)", "qwen25_vl_7b_chartqa200_conflict50.jsonl"),
         ("Qwen2.5-VL-7B / VizWiz (300)", "qwen25_vl_7b_vizwiz_300.jsonl"),
-        ("Gemini-3.5-FL / SQuAD 2.0 (25)", "smoke_squad2_gemini.jsonl"),
-        ("Gemini-3.5-FL / VizWiz (25)", "smoke_vizwiz_gemini.jsonl"),
+        (gem_sq_lbl, gem_sq_file),
+        (gem_vz_lbl, gem_vz_file),
         ("Gemini-3.5-FL / EN-HI-TA (60)", "gemini_parity_en_hi_ta_60.jsonl"),
     ]
 
@@ -99,13 +117,37 @@ def main() -> None:
         test = [r for r in recs if r.split == "test"]
         fixed = evaluate_split_records(tune, cal, test, alphas=(0.10, 0.15, 0.20)) if (tune and cal and test) else None
 
+        kle_aurcs = []
+        scg_aurcs = []
+        gdu_aurcs = []
+        for s in (42, 101, 202, 303, 404):
+            _, _, test_s = _split_records(recs, seed=s)
+            err_s = [1 if not r.is_correct else 0 for r in test_s]
+            kle_aurcs.append(compute_aurc([_rec_kle_risk(r) for r in test_s], err_s))
+            scg_aurcs.append(compute_aurc([_rec_selfcheckgpt_risk(r) for r in test_s], err_s))
+            gdu_aurcs.append(compute_aurc([_rec_graph_degree_risk(r) for r in test_s], err_s))
+
+        has_gpu_nli = all(
+            (r.metadata or {}).get("kle_nli_risk") is not None
+            and (r.metadata or {}).get("selfcheckgpt_nli_risk") is not None
+            for r in recs
+        )
+
         summary["suites"][label] = {
             "file": fname,
             "n_records": len(recs),
+            "nli_baselines_mode": "gpu_deberta_nli" if has_gpu_nli else "offline_hybrid_lexical",
             "full_3axis_aurc_mean": round(full["aurc"]["mean"], 4),
             "full_3axis_aurc_std": round(full["aurc"]["std"], 4),
+            "full_3axis_e_aurc_mean": round(full["e_aurc"]["mean"], 4),
+            "full_3axis_auroc_mean": round(full["auroc"]["mean"], 4) if "auroc" in full else None,
+            "full_3axis_auprc_mean": round(full["auprc"]["mean"], 4) if "auprc" in full else None,
+            "full_3axis_coverage_mean": round(full["coverage"]["mean"], 4),
             "r_unc_aurc_mean": round(r_unc["aurc"]["mean"], 4),
             "r_suff_aurc_mean": round(r_suff["aurc"]["mean"], 4),
+            "kle_aurc_mean": round(float(np.mean(kle_aurcs)), 4),
+            "selfcheckgpt_aurc_mean": round(float(np.mean(scg_aurcs)), 4),
+            "graph_degree_aurc_mean": round(float(np.mean(gdu_aurcs)), 4),
             "full_3axis_sel70_mean": round(full["sel_acc_70"]["mean"], 4),
             "full_3axis_ece_mean": round(full["ece"]["mean"], 4),
             "full_3axis_risk_viol_mean": round(full["risk_violation"]["mean"], 4),
@@ -115,7 +157,10 @@ def main() -> None:
             {
                 "method": label,
                 "aurc": full["aurc"]["mean"],
+                "e_aurc": full["e_aurc"]["mean"],
+                "auroc": full["auroc"]["mean"] if "auroc" in full else None,
                 "sel_acc_70": full["sel_acc_70"]["mean"],
+                "coverage": full["coverage"]["mean"],
                 "ece": full["ece"]["mean"],
                 "brier": full["brier"]["mean"],
                 "risk_violation": full["risk_violation"]["mean"],

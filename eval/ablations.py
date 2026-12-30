@@ -16,7 +16,11 @@ from eval.metrics import (
     compute_aurc,
     compute_brier,
     compute_cross_lingual_parity_gap,
+    compute_e_aurc,
     compute_ece,
+    compute_error_detection_metrics,
+    compute_worst_group_metrics,
+    empirical_coverage,
     empirical_risk_violation,
     empirical_selective_risk,
     selective_accuracy_at_coverage,
@@ -28,8 +32,11 @@ from eval.significance import (
 )
 from scoring.baselines import (
     always_answer_risk,
+    graph_degree_uncertainty_risk,
+    kernel_language_entropy_risk,
     p_true_risk,
     retriever_threshold_risk,
+    selfcheckgpt_consistency_risk,
     semantic_entropy_risk,
     single_axis_sufficiency_risk,
     verbalized_confidence_risk,
@@ -56,6 +63,34 @@ def _max_contra(rec: GenerationRecord) -> float:
             1.0,
             max(0.0, max(float(p.get("p_contra", 0.0)) for p in rec.pair_contradiction_probs)),
         )
+    )
+
+
+def _rec_kle_risk(rec: GenerationRecord) -> float:
+    """Use cached GPU DeBERTa-v3-NLI KLE score if present; else offline hybrid kernel."""
+    val = (rec.metadata or {}).get("kle_nli_risk")
+    if val is not None:
+        return float(min(1.0, max(0.0, float(val))))
+    return kernel_language_entropy_risk(
+        rec.sampled_answers, cluster_ids=rec.semantic_cluster_ids
+    )
+
+
+def _rec_selfcheckgpt_risk(rec: GenerationRecord) -> float:
+    """Use cached GPU DeBERTa-v3-NLI SelfCheckGPT score if present; else Token-F1."""
+    val = (rec.metadata or {}).get("selfcheckgpt_nli_risk")
+    if val is not None:
+        return float(min(1.0, max(0.0, float(val))))
+    return selfcheckgpt_consistency_risk(rec.draft_answer, rec.sampled_answers)
+
+
+def _rec_graph_degree_risk(rec: GenerationRecord) -> float:
+    """Use cached GPU DeBERTa-v3-NLI Graph Degree score if present; else hybrid kernel."""
+    val = (rec.metadata or {}).get("graph_degree_nli_risk")
+    if val is not None:
+        return float(min(1.0, max(0.0, float(val))))
+    return graph_degree_uncertainty_risk(
+        rec.sampled_answers, cluster_ids=rec.semantic_cluster_ids
     )
 
 
@@ -176,7 +211,17 @@ def run_leave_one_axis_out(
     }
 
     per_variant: dict[str, dict[str, list[float]]] = {
-        name: {"aurc": [], "sel_acc_70": [], "risk_violation": [], "ece": [], "brier": []}
+        name: {
+            "aurc": [],
+            "e_aurc": [],
+            "auroc": [],
+            "auprc": [],
+            "sel_acc_70": [],
+            "coverage": [],
+            "risk_violation": [],
+            "ece": [],
+            "brier": [],
+        }
         for name in variants
     }
     last_test_scores: dict[str, np.ndarray] = {}
@@ -217,9 +262,16 @@ def run_leave_one_axis_out(
             ab, _ = crc.predict_batch(e_u, [r.group for r in test_r])
 
             per_variant[name]["aurc"].append(compute_aurc(e_u, e_err))
+            per_variant[name]["e_aurc"].append(compute_e_aurc(e_u, e_err))
+            det = compute_error_detection_metrics(e_u, e_err)
+            if det["auroc"] is not None:
+                per_variant[name]["auroc"].append(det["auroc"])
+            if det["auprc"] is not None:
+                per_variant[name]["auprc"].append(det["auprc"])
             per_variant[name]["sel_acc_70"].append(
                 selective_accuracy_at_coverage(e_u, e_err, (0.7,))[0.7]
             )
+            per_variant[name]["coverage"].append(empirical_coverage(ab))
             per_variant[name]["risk_violation"].append(
                 empirical_risk_violation(ab, e_err, alpha)
             )
@@ -230,7 +282,7 @@ def run_leave_one_axis_out(
 
     summary: dict[str, Any] = {}
     for name, metrics in per_variant.items():
-        summary[name] = {k: aggregate_seeds(v) for k, v in metrics.items()}
+        summary[name] = {k: aggregate_seeds(v) for k, v in metrics.items() if v}
 
     sig: dict[str, Any] = {}
     if last_test_err is not None and len(seeds) >= 1:
@@ -262,13 +314,18 @@ def run_conflict_injection_stress(
     results: dict[str, Any] = {}
     for rate in sorted(records_by_rate.keys()):
         recs = list(records_by_rate[rate])
-        method_aurcs: dict[str, list[float]] = {
-            "truthmeter_mm": [],
-            "semantic_entropy": [],
-            "verbalized_conf": [],
-            "p_true": [],
-            "single_axis_suff": [],
-        }
+        method_names = (
+            "truthmeter_mm",
+            "semantic_entropy",
+            "kle",
+            "selfcheckgpt",
+            "verbalized_conf",
+            "p_true",
+            "single_axis_suff",
+        )
+        method_aurcs: dict[str, list[float]] = {m: [] for m in method_names}
+        method_e_aurcs: dict[str, list[float]] = {m: [] for m in method_names}
+        method_aurocs: dict[str, list[float]] = {m: [] for m in method_names}
         conflict_attr_accs: list[float] = []
         raw_conflict_attr_accs: list[float] = []
         r_conf_aurocs: list[float] = []
@@ -289,32 +346,30 @@ def run_conflict_injection_stress(
             crc = MondrianCRC(alpha=alpha).fit(cal_r, c_u, c_err, require_cal_split=True)
             ab, _ = crc.predict_batch(e_u, [r.group for r in test_r])
 
-            method_aurcs["truthmeter_mm"].append(compute_aurc(e_u, e_err))
-            method_aurcs["semantic_entropy"].append(
-                compute_aurc(np.asarray([semantic_entropy_risk(float(u)) for u in e_ru]), e_err)
-            )
-            method_aurcs["verbalized_conf"].append(
-                compute_aurc(
-                    np.asarray([verbalized_confidence_risk(r.verbalized_confidence) for r in test_r]),
-                    e_err,
-                )
-            )
-            method_aurcs["p_true"].append(
-                compute_aurc(np.asarray([p_true_risk(r.p_true) for r in test_r]), e_err)
-            )
-            method_aurcs["single_axis_suff"].append(
-                compute_aurc(
-                    np.asarray(
-                        [
-                            single_axis_sufficiency_risk(
-                                r.entailment_probs, r.retrieval_scores, gamma=tuned.gamma
-                            )
-                            for r in test_r
-                        ]
-                    ),
-                    e_err,
-                )
-            )
+            score_map = {
+                "truthmeter_mm": e_u,
+                "semantic_entropy": np.asarray([semantic_entropy_risk(float(u)) for u in e_ru]),
+                "kle": np.asarray([_rec_kle_risk(r) for r in test_r]),
+                "selfcheckgpt": np.asarray([_rec_selfcheckgpt_risk(r) for r in test_r]),
+                "verbalized_conf": np.asarray(
+                    [verbalized_confidence_risk(r.verbalized_confidence) for r in test_r]
+                ),
+                "p_true": np.asarray([p_true_risk(r.p_true) for r in test_r]),
+                "single_axis_suff": np.asarray(
+                    [
+                        single_axis_sufficiency_risk(
+                            r.entailment_probs, r.retrieval_scores, gamma=tuned.gamma
+                        )
+                        for r in test_r
+                    ]
+                ),
+            }
+            for m_name, m_scores in score_map.items():
+                method_aurcs[m_name].append(compute_aurc(m_scores, e_err))
+                method_e_aurcs[m_name].append(compute_e_aurc(m_scores, e_err))
+                det = compute_error_detection_metrics(m_scores, e_err)
+                if det["auroc"] is not None:
+                    method_aurocs[m_name].append(det["auroc"])
             risk_violations.append(empirical_risk_violation(ab, e_err, alpha))
 
             y_inj = np.asarray(
@@ -356,6 +411,8 @@ def run_conflict_injection_stress(
         results[f"{int(round(rate * 100))}%"] = {
             "rate": float(rate),
             "aurc": {m: aggregate_seeds(vals) for m, vals in method_aurcs.items()},
+            "e_aurc": {m: aggregate_seeds(vals) for m, vals in method_e_aurcs.items()},
+            "auroc": {m: aggregate_seeds(vals) for m, vals in method_aurocs.items() if vals},
             "risk_violation": aggregate_seeds(risk_violations),
             "r_conf_detection_auroc": aggregate_seeds(r_conf_aurocs) if r_conf_aurocs else None,
             "conflict_attribution_acc": (
@@ -366,6 +423,12 @@ def run_conflict_injection_stress(
             ),
             "tm_vs_se_wilcoxon": wilcoxon_signed_rank_test(
                 method_aurcs["truthmeter_mm"], method_aurcs["semantic_entropy"]
+            ),
+            "tm_vs_kle_wilcoxon": wilcoxon_signed_rank_test(
+                method_aurcs["truthmeter_mm"], method_aurcs["kle"]
+            ),
+            "tm_vs_selfcheckgpt_wilcoxon": wilcoxon_signed_rank_test(
+                method_aurcs["truthmeter_mm"], method_aurcs["selfcheckgpt"]
             ),
         }
 
@@ -392,6 +455,12 @@ def run_cross_domain_and_lingual_transfer(
     mond_viols: dict[str, list[float]] = {g: [] for g in groups}
     naive_gaps: list[float] = []
     mond_gaps: list[float] = []
+    naive_wg_risk: list[float] = []
+    mond_wg_risk: list[float] = []
+    naive_wg_cov: list[float] = []
+    mond_wg_cov: list[float] = []
+    naive_macro_cov: list[float] = []
+    mond_macro_cov: list[float] = []
 
     for seed in seeds:
         tune_r, cal_r, test_r = _split_records(records, seed=seed)
@@ -417,6 +486,8 @@ def run_cross_domain_and_lingual_transfer(
 
         seed_naive_g: dict[str, float] = {}
         seed_mond_g: dict[str, float] = {}
+        seed_naive_cov: dict[str, float] = {}
+        seed_mond_cov: dict[str, float] = {}
         for g in groups:
             g_mask = np.asarray([r.group == g for r in test_r], dtype=bool)
             if not np.any(g_mask):
@@ -425,17 +496,29 @@ def run_cross_domain_and_lingual_transfer(
             ab_mond, _ = crc_mond.predict_batch(e_u[g_mask], [g] * int(np.sum(g_mask)))
             nr = empirical_selective_risk(ab_naive, e_err[g_mask])
             mr = empirical_selective_risk(ab_mond, e_err[g_mask])
+            nc = empirical_coverage(ab_naive)
+            mc = empirical_coverage(ab_mond)
             naive_risks[g].append(nr)
             mond_risks[g].append(mr)
-            naive_covs[g].append(float(np.mean(~ab_naive)))
-            mond_covs[g].append(float(np.mean(~ab_mond)))
+            naive_covs[g].append(nc)
+            mond_covs[g].append(mc)
             naive_viols[g].append(max(0.0, nr - alpha))
             mond_viols[g].append(max(0.0, mr - alpha))
             seed_naive_g[g] = nr
             seed_mond_g[g] = mr
+            seed_naive_cov[g] = nc
+            seed_mond_cov[g] = mc
 
         naive_gaps.append(compute_cross_lingual_parity_gap(seed_naive_g))
         mond_gaps.append(compute_cross_lingual_parity_gap(seed_mond_g))
+        n_wg = compute_worst_group_metrics(seed_naive_g, seed_naive_cov)
+        m_wg = compute_worst_group_metrics(seed_mond_g, seed_mond_cov)
+        naive_wg_risk.append(n_wg["worst_group_risk"])
+        mond_wg_risk.append(m_wg["worst_group_risk"])
+        naive_wg_cov.append(n_wg["worst_group_coverage"])
+        mond_wg_cov.append(m_wg["worst_group_coverage"])
+        naive_macro_cov.append(n_wg["macro_coverage"])
+        mond_macro_cov.append(m_wg["macro_coverage"])
 
     return {
         "source_group": source_group,
@@ -446,12 +529,18 @@ def run_cross_domain_and_lingual_transfer(
             "group_risks": {g: aggregate_seeds(v) for g, v in naive_risks.items() if v},
             "group_coverages": {g: aggregate_seeds(v) for g, v in naive_covs.items() if v},
             "group_violations": {g: aggregate_seeds(v) for g, v in naive_viols.items() if v},
+            "worst_group_risk": aggregate_seeds(naive_wg_risk),
+            "worst_group_coverage": aggregate_seeds(naive_wg_cov),
+            "macro_coverage": aggregate_seeds(naive_macro_cov),
             "parity_gap": aggregate_seeds(naive_gaps),
         },
         "mondrian_crc": {
             "group_risks": {g: aggregate_seeds(v) for g, v in mond_risks.items() if v},
             "group_coverages": {g: aggregate_seeds(v) for g, v in mond_covs.items() if v},
             "group_violations": {g: aggregate_seeds(v) for g, v in mond_viols.items() if v},
+            "worst_group_risk": aggregate_seeds(mond_wg_risk),
+            "worst_group_coverage": aggregate_seeds(mond_wg_cov),
+            "macro_coverage": aggregate_seeds(mond_macro_cov),
             "parity_gap": aggregate_seeds(mond_gaps),
         },
         "parity_gap_wilcoxon": wilcoxon_signed_rank_test(mond_gaps, naive_gaps),

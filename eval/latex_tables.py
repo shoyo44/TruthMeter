@@ -36,14 +36,22 @@ def export_main_comparison_tex(
     if not rows:
         raise ValueError("rows must be non-empty.")
     best_aurc = min(float(r["aurc"]) for r in rows)
+    has_extra = any("e_aurc" in r or "auroc" in r or "coverage" in r for r in rows)
+    col_spec = "lcccccccc" if has_extra else "lccccc"
+    header = (
+        r"Method & AURC $\downarrow$ & E-AURC $\downarrow$ & AUROC $\uparrow$ & "
+        r"SelAcc@70 $\uparrow$ & Cov@$\alpha$ $\uparrow$ & ECE $\downarrow$ & Brier $\downarrow$ & Risk Viol. $\downarrow$ \\"
+        if has_extra
+        else r"Method & AURC $\downarrow$ & SelAcc@70 $\uparrow$ & ECE $\downarrow$ & Brier $\downarrow$ & Risk Viol. $\downarrow$ \\"
+    )
     lines = [
         r"\begin{table}[t]",
         r"\centering",
         f"\\caption{{{caption}}}",
         f"\\label{{{label}}}",
-        r"\begin{tabular}{lccccc}",
+        f"\\begin{{tabular}}{{{col_spec}}}",
         r"\toprule",
-        r"Method & AURC $\downarrow$ & SelAcc@70 $\uparrow$ & ECE $\downarrow$ & Brier $\downarrow$ & Risk Viol. $\downarrow$ \\",
+        header,
         r"\midrule",
     ]
     for r in rows:
@@ -51,10 +59,20 @@ def export_main_comparison_tex(
         aurc_str = f"\\textbf{{{aurc_val:.4f}}}" if abs(aurc_val - best_aurc) < 1e-9 else f"{aurc_val:.4f}"
         if r.get("significant"):
             aurc_str += r"$^{\dagger}$"
-        lines.append(
-            f"{_esc(r['method'])} & {aurc_str} & {float(r['sel_acc_70']):.4f} & "
-            f"{float(r['ece']):.4f} & {float(r['brier']):.4f} & {float(r.get('risk_violation', 0.0)):.4f} \\\\"
-        )
+        if has_extra:
+            e_aurc_str = f"{float(r['e_aurc']):.4f}" if r.get("e_aurc") is not None else "--"
+            auroc_str = f"{float(r['auroc']):.4f}" if r.get("auroc") is not None else "--"
+            cov_str = f"{float(r['coverage']):.4f}" if r.get("coverage") is not None else "--"
+            lines.append(
+                f"{_esc(r['method'])} & {aurc_str} & {e_aurc_str} & {auroc_str} & "
+                f"{float(r['sel_acc_70']):.4f} & {cov_str} & "
+                f"{float(r['ece']):.4f} & {float(r['brier']):.4f} & {float(r.get('risk_violation', 0.0)):.4f} \\\\"
+            )
+        else:
+            lines.append(
+                f"{_esc(r['method'])} & {aurc_str} & {float(r['sel_acc_70']):.4f} & "
+                f"{float(r['ece']):.4f} & {float(r['brier']):.4f} & {float(r.get('risk_violation', 0.0)):.4f} \\\\"
+            )
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
     return _write(out_path, "\n".join(lines))
 
@@ -127,6 +145,16 @@ def export_cross_lingual_parity_tex(
                 elif float(n_cov["mean"]) > float(m_cov["mean"]) + 1e-9:
                     n_cstr = f"\\textbf{{{n_cstr}}}"
             lines.append(f"{_esc(g)} Coverage $\\uparrow$ & {n_cstr} & {m_cstr} \\\\")
+    if "worst_group_coverage" in naive and "worst_group_coverage" in mond:
+        nwgc = naive["worst_group_coverage"]
+        mwgc = mond["worst_group_coverage"]
+        n_wstr = _fmt_ms(nwgc)
+        m_wstr = _fmt_ms(mwgc)
+        if float(mwgc["mean"]) >= float(nwgc["mean"]):
+            m_wstr = f"\\textbf{{{m_wstr}}}"
+        else:
+            n_wstr = f"\\textbf{{{n_wstr}}}"
+        lines.append(f"Worst-Grp Cov $\\uparrow$ & {n_wstr} & {m_wstr} \\\\")
     lines.append(r"\midrule")
     n_gap = float(naive["parity_gap"]["mean"])
     m_gap = float(mond["parity_gap"]["mean"])

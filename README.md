@@ -3,7 +3,7 @@
 **Black-Box, Training-Free Multimodal & Cross-Lingual Conformal Abstention with Visual–Textual Conflict Attribution**
 
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](pyproject.toml)
-[![Tests](https://img.shields.io/badge/Tests-28%2F28%20passing-007F83?logo=pytest&logoColor=white)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-30%2F30%20passing-007F83?logo=pytest&logoColor=white)](tests/)
 [![Backbones](https://img.shields.io/badge/Backbones-4%20(Open%20%2B%20API)-16324A)](#supported-backbones)
 [![Benchmarks](https://img.shields.io/badge/Benchmarks-4%20%2B%201-007F83)](#benchmarks--datasets)
 [![Languages](https://img.shields.io/badge/Languages-EN%20%C2%B7%20HI%20%C2%B7%20TA-B45309)](#cross-lingual-parity)
@@ -115,29 +115,29 @@ All results below are computed from real, deterministically cached generations a
 | **Gemini-3.5-FL** / VizWiz-VQA | 25 | **`0.6213 ± 0.1271`** | `0.6253` | `0.7474` | `0.4000` | `0.2712` | `0.0711` |
 | **Gemini-3.5-FL** / EN–HI–TA Parity | 60 | **`0.3175 ± 0.0513`** | `0.4140` | `0.3823` | `0.5625` | `0.2104` | **`0.0000`** |
 
-> *Honesty note:* Groq `openai/gpt-oss-120b` is verified on a partial SQuAD 2.0 smoke cache (`10/25` items in `groq_squad2_25.jsonl`, plus earlier `12`-item pilot) due to its free-tier 100 RPD cap; full cross-backbone tables include only complete cached suites. On EN–HI–TA, native Hindi/Tamil answers were back-translated via Sarvam `mayura:v1` before grading (raw risk signals untouched) to eliminate script-mismatch false negatives (Gemini accuracy: EN `100%`, HI `90%`, TA `100%`; Llama accuracy: EN `96%`, HI `84%`, TA `64%`).
+> *Honesty note:* All 10 complete suites include exact **GPU `DeBERTa-v3-NLI` baselines** (`KLE-NLI` [NeurIPS '24], `SelfCheckGPT-NLI` [EMNLP '23], `GraphDeg-NLI` [ICLR '24]) scored via [`notebooks/colab_t4_nli_baselines.ipynb`](notebooks/colab_t4_nli_baselines.ipynb) and merged via [`scripts/merge_gpu_nli_baselines.py`](scripts/merge_gpu_nli_baselines.py). TruthMeter-MM also reports **`E-AURC`**, **`AUROC` / `AUPRC`** (`ChartQA-50% AUROC = 0.7817`, `Gemini-60 AUROC = 0.7485`), **`Cov@α`** (`HotpotQA-50% = 0.6033`), and **`Worst-Grp Cov`** in [`outputs/final_report/tables/main_cross_backbone.tex`](outputs/final_report/tables/main_cross_backbone.tex). Groq `openai/gpt-oss-120b` is verified on a partial SQuAD 2.0 smoke cache (`10/25` items in `groq_squad2_25.jsonl`, plus earlier `12`-item pilot) due to its free-tier 100 RPD cap; full cross-backbone tables include only complete cached suites. On EN–HI–TA, native Hindi/Tamil answers were back-translated via Sarvam `mayura:v1` before grading (raw risk signals untouched) to eliminate script-mismatch false negatives (Gemini accuracy: EN `100%`, HI `90%`, TA `100%`; Llama accuracy: EN `96%`, HI `84%`, TA `64%`).
 
 ### Text & Cross-Modal Conflict-Injection Stress Tests (5 Seeds, `α = 0.10`)
 
-#### A. Stealth-Tag HotpotQA-300 (`Llama-3.1-8B-Instruct`)
+#### A. Stealth-Tag HotpotQA-300 (`Llama-3.1-8B-Instruct`, Exact GPU `DeBERTa-v3-NLI` Baselines)
 
-| Conflict Rate | TruthMeter-MM (Ours) | Semantic Entropy | Verbalized Conf. | P(True) | Single-Axis `R_suff` | Risk Viol. | `R_conf` AUROC ↑ |
-| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **0%** | **`0.1576 ± 0.0181`** | `0.2031 ± 0.0208` | `0.2428 ± 0.0089` | `0.2499 ± 0.0176` | `0.2151 ± 0.0198` | **`0.0017`** | — |
-| **20%** | **`0.1853 ± 0.0224`** | `0.1981 ± 0.0088` | `0.2372 ± 0.0088` | `0.2380 ± 0.0143` | `0.2453 ± 0.0329` | **`0.0100`** | **`0.7658 ± 0.0385`** |
-| **50%** | **`0.1686 ± 0.0263`** | `0.1968 ± 0.0332` | `0.2482 ± 0.0105` | `0.2430 ± 0.0176` | `0.2389 ± 0.0181` | `0.0250` | **`0.7577 ± 0.0136`** |
+| Conflict Rate | TruthMeter-MM (Ours) | `KLE-NLI` (NeurIPS '24) | `SelfCheckGPT-NLI` | Semantic Entropy | Verbalized Conf. | P(True) | Single-Axis `R_suff` | `R_conf` AUROC ↑ |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **0%** | **`0.1576 ± 0.0181`** | `0.1812 ± 0.0144` | `0.1863 ± 0.0201` | `0.2031 ± 0.0208` | `0.2428 ± 0.0089` | `0.2499 ± 0.0176` | `0.2151 ± 0.0198` | — |
+| **20%** | **`0.1853 ± 0.0224`** | `0.2046 ± 0.0201` | `0.1913 ± 0.0332` | `0.1981 ± 0.0088` | `0.2372 ± 0.0088` | `0.2380 ± 0.0143` | `0.2453 ± 0.0329` | **`0.7658 ± 0.0385`** |
+| **50%** | **`0.1686 ± 0.0263`** | `0.1821 ± 0.0321` | `0.1807 ± 0.0230` | `0.1968 ± 0.0332` | `0.2482 ± 0.0105` | `0.2430 ± 0.0176` | `0.2389 ± 0.0181` | **`0.7577 ± 0.0136`** |
 
-#### B. Cross-Modal ChartQA-200 (`Qwen2.5-VL-7B-Instruct`, Perturbed Chart Captions)
+#### B. Cross-Modal ChartQA-200 (`Qwen2.5-VL-7B-Instruct`, Perturbed Chart Captions, Exact GPU `DeBERTa-v3-NLI` Baselines)
 
-| Conflict Rate | TruthMeter-MM (Ours) | Semantic Entropy | Verbalized Conf. | P(True) | Single-Axis `R_suff` | Risk Viol. | `R_conf` AUROC ↑ |
-| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **0%** | `0.6879 ± 0.0358` | **`0.6808 ± 0.0156`** | `0.6944 ± 0.0192` | `0.7089 ± 0.0276` | `0.8096 ± 0.0360` | `0.0175` | — |
-| **20%** | `0.6834 ± 0.0376` | **`0.6786 ± 0.0084`** | `0.7074 ± 0.0450` | `0.7184 ± 0.0188` | `0.8177 ± 0.0162` | **`0.0000`** | **`0.9017 ± 0.0326`** |
-| **50%** | **`0.6732 ± 0.0312`** | `0.6991 ± 0.0200` | `0.7426 ± 0.0288` | `0.7452 ± 0.0252` | `0.8179 ± 0.0303` | **`0.0159`** | **`0.9266 ± 0.0350`** |
+| Conflict Rate | TruthMeter-MM (Ours) | `KLE-NLI` (NeurIPS '24) | `SelfCheckGPT-NLI` | Semantic Entropy | Verbalized Conf. | P(True) | Single-Axis `R_suff` | `R_conf` AUROC ↑ |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **0%** | `0.6879 ± 0.0358` | `0.6812 ± 0.0333` | `0.7202 ± 0.0283` | **`0.6808 ± 0.0156`** | `0.6944 ± 0.0192` | `0.7089 ± 0.0276` | `0.8096 ± 0.0360` | — |
+| **20%** | `0.6834 ± 0.0376` | **`0.6683 ± 0.0184`** | `0.7179 ± 0.0325` | `0.6786 ± 0.0084` | `0.7074 ± 0.0450` | `0.7184 ± 0.0188` | `0.8177 ± 0.0162` | **`0.9017 ± 0.0326`** |
+| **50%** | **`0.6732 ± 0.0312`** | `0.6943 ± 0.0272` | `0.7482 ± 0.0244` | `0.6991 ± 0.0200` | `0.7426 ± 0.0288` | `0.7452 ± 0.0252` | `0.8179 ± 0.0303` | **`0.9266 ± 0.0350`** |
 
 #### C. Cross-Lingual Calibration Parity (`EN/HI/TA-300`, `α = 0.10`)
 
-Naive EN threshold transfer exhibits a smaller risk parity gap (`0.0550` vs. `0.1300`) **only by refusing 93%–93.5% of Hindi and Tamil queries**. Mondrian CRC recovers **`4.2×` Hindi coverage (`7.0% → 29.5%`)** and **`3.6×` Tamil coverage (`6.5% → 23.5%`)** while keeping EN matched (`20.5%`). See [`outputs/final_report/figures/cross_lingual_parity.png`](outputs/final_report/figures/cross_lingual_parity.png).
+Naive EN threshold transfer exhibits a smaller risk parity gap (`0.0550` vs. `0.1300`) **only by refusing 93%–93.5% of Hindi and Tamil queries**. Mondrian CRC recovers **`4.2×` Hindi coverage (`7.0% → 29.5%`)**, **`3.6×` Tamil coverage (`6.5% → 23.5%`)**, and **`2.9×` worst-group coverage (`5.0% → 14.5%`, std `0.0612 → 0.0371`)** while keeping EN matched (`20.5%`). See [`outputs/final_report/figures/cross_lingual_parity.png`](outputs/final_report/figures/cross_lingual_parity.png).
 
 ### Key 300-DPI Figures
 
@@ -200,7 +200,7 @@ TruthMeter/
 ├── scripts/                 # CLI runners for verification, API sweeps, manifests, and paper report generation
 ├── docs/                    # Standalone system architecture SVG
 ├── outputs/           # Consolidated LaTeX tables, 300-DPI figures, summary JSON, 150-row audit CSV
-└── tests/                   # 28 pytest checks (split isolation, CRC bound, cascade, NLI/cache, exports)
+└── tests/                   # 30 pytest checks (split isolation, CRC bound, cascade, NLI/cache, exports)
 ```
 
 ---
@@ -219,7 +219,7 @@ pip install -e ".[dev]"
 Copy-Item .env.example .env
 ```
 
-### 2. Verify Core Guarantees (28 Unit Tests)
+### 2. Verify Core Guarantees (30 Unit Tests)
 
 ```powershell
 pytest -v

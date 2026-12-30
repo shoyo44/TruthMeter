@@ -64,8 +64,9 @@ def _audit_caches() -> tuple[int, int, list[str]]:
         n = len(lines)
         total_rows += n
         digest = _sha256_prefix(p)
-        if p.name == "sarvam_translations.jsonl":
-            print(f"  {p.name:42s} | n={n:4d} | sha256={digest} | translation_cache")
+        if p.name in ("sarvam_translations.jsonl", "nli_baselines_gpu.jsonl"):
+            kind = "translation_cache" if p.name == "sarvam_translations.jsonl" else "gpu_nli_baselines_cache"
+            print(f"  {p.name:42s} | n={n:4d} | sha256={digest} | {kind}")
             continue
         model_rows += n
         models_seen: set[str] = set()

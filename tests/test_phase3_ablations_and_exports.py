@@ -183,18 +183,27 @@ def test_all_five_ablations_plots_and_latex(tmp_path):
     assert set(loao["variants"].keys()) == {
         "R_suff", "R_conf", "R_unc", "R_suff+R_conf", "R_suff+R_unc", "R_conf+R_unc", "Full_3Axis"
     }
+    assert "e_aurc" in loao["variants"]["Full_3Axis"]
+    assert "auroc" in loao["variants"]["Full_3Axis"]
+    assert "coverage" in loao["variants"]["Full_3Axis"]
 
     stress = run_conflict_injection_stress({0.0: recs0, 0.2: recs20, 0.5: recs50}, seeds=seeds, alpha=0.15)
     assert set(stress["by_rate"].keys()) == {"0%", "20%", "50%"}
     assert "r_conf_detection_auroc" in stress["by_rate"]["20%"]
     assert "raw_conflict_attribution_acc" in stress["by_rate"]["20%"]
     assert "tm_vs_se_wilcoxon" in stress["by_rate"]["20%"]
+    assert "kle" in stress["by_rate"]["20%"]["aurc"]
+    assert "selfcheckgpt" in stress["by_rate"]["20%"]["aurc"]
+    assert "e_aurc" in stress["by_rate"]["20%"]
+    assert "auroc" in stress["by_rate"]["20%"]
 
     transfer = run_cross_domain_and_lingual_transfer(recs0, source_group="EN", seeds=seeds, alpha=0.15)
     assert transfer["groups"] == ["EN", "HI", "TA"]
     assert "parity_gap_wilcoxon" in transfer
     assert "group_coverages" in transfer["naive_transfer"]
     assert "group_coverages" in transfer["mondrian_crc"]
+    assert "worst_group_coverage" in transfer["naive_transfer"]
+    assert "worst_group_coverage" in transfer["mondrian_crc"]
 
     pareto = run_cost_vs_aurc_pareto(recs0, seeds=seeds, m_grid=(1, 3, 5))
     assert len(pareto["points"]) == 18
@@ -248,4 +257,36 @@ def test_colab_notebook_valid_nbformat_v4():
     assert "Llama-3.1-8B-Instruct" in full_src
     assert "Qwen2.5-VL-7B-Instruct" in full_src
     assert "mean_logprob" in full_src
+
+
+def test_colab_nli_baselines_notebook_and_metadata_override():
+    from eval.ablations import _rec_graph_degree_risk, _rec_kle_risk, _rec_selfcheckgpt_risk
+
+    nb_path = Path(__file__).resolve().parent.parent / "notebooks" / "colab_t4_nli_baselines.ipynb"
+    nb = json.loads(nb_path.read_text(encoding="utf-8"))
+    assert nb["nbformat"] == 4
+    assert len(nb["cells"]) == 4
+    full_src = "\n".join("".join(c["source"]) for c in nb["cells"])
+    assert "DeBERTa-v3-base-mnli-fever-anli" in full_src
+    assert "nli_baselines_gpu.jsonl" in full_src
+
+    rec = GenerationRecord(
+        cache_key="k_meta",
+        dataset="syn",
+        split="test",
+        model="m",
+        query_id="q_meta",
+        seed=42,
+        draft_answer="Paris",
+        sampled_answers=["Paris", "London", "Tokyo"],
+        semantic_cluster_ids=[0, 1, 2],
+        metadata={
+            "kle_nli_risk": 0.42,
+            "selfcheckgpt_nli_risk": 0.17,
+            "graph_degree_nli_risk": 0.33,
+        },
+    )
+    assert _rec_kle_risk(rec) == pytest.approx(0.42)
+    assert _rec_selfcheckgpt_risk(rec) == pytest.approx(0.17)
+    assert _rec_graph_degree_risk(rec) == pytest.approx(0.33)
     assert "DeBERTa-v3-base-mnli-fever-anli" in full_src

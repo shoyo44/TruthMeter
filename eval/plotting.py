@@ -120,12 +120,15 @@ def plot_conflict_stress_bars(
     color_cycle = [
         PALETTE["teal"],
         PALETTE["crimson"],
+        "#7C3AED",
+        "#059669",
         PALETTE["amber"],
         PALETTE["sky"],
         PALETTE["slate"],
     ]
 
-    fig, ax = plt.subplots(figsize=(6.8, 4.2))
+    fig_w, fig_h = (7.6, 4.4) if len(methods) > 5 else (6.8, 4.2)
+    fig, ax = plt.subplots(figsize=(fig_w, fig_h))
     for i, m in enumerate(methods):
         means = [by_rate[r]["aurc"][m]["mean"] for r in rates]
         stds = [by_rate[r]["aurc"][m]["std"] for r in rates]
@@ -146,8 +149,17 @@ def plot_conflict_stress_bars(
     ax.set_xticklabels(rates)
     ax.set_xlabel("Injected Conflict Rate")
     ax.set_ylabel("AURC (Lower is Better)")
-    ax.set_title(title)
-    ax.legend(loc="upper left", fontsize=8, ncol=2)
+    ax.set_title(title, pad=44 if len(methods) > 5 else 8)
+    if len(methods) > 5:
+        ax.legend(
+            loc="lower center",
+            bbox_to_anchor=(0.5, 1.01),
+            fontsize=7.6,
+            ncol=4,
+            frameon=True,
+        )
+    else:
+        ax.legend(loc="upper left", fontsize=8, ncol=2)
     fig.tight_layout()
     return _save_both(fig, plt, out_path)
 

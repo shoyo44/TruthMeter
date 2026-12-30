@@ -180,18 +180,36 @@ def main() -> None:
     vlm_probe = VLMConflictProbe(client) if args.use_vlm_conflict else None
     nli_scorer = DeBERTaNLIScorer(model_name=args.nli_model, device="cpu", batch_size=16)
 
-    recs, hits, misses = collect_and_cache_records(
-        samples=samples,
-        model_name=args.model,
-        client=client,
-        nli_scorer=nli_scorer,
-        cache=cache,
-        m=args.m,
-        vlm_conflict_probe=vlm_probe,
-        seed=args.seed,
-        progress_every=5,
-        batch_stage1=not args.no_batch_stage1,
-    )
+    try:
+        recs, hits, misses = collect_and_cache_records(
+            samples=samples,
+            model_name=args.model,
+            client=client,
+            nli_scorer=nli_scorer,
+            cache=cache,
+            m=args.m,
+            vlm_conflict_probe=vlm_probe,
+            seed=args.seed,
+            progress_every=5,
+            batch_stage1=not args.no_batch_stage1,
+        )
+    except Exception as exc:
+        msg = str(exc)
+        is_quota = any(
+            tok in msg.upper()
+            for tok in ("429", "RESOURCE_EXHAUSTED", "QUOTA", "RATE_LIMIT", "RATE LIMIT")
+        )
+        pq_path = cache_path.with_suffix(".parquet")
+        if len(cache) > 0:
+            cache.export_parquet(pq_path)
+        if is_quota:
+            print(
+                f"QUOTA_PAUSED | cached={len(cache)}/{len(samples)} | jsonl={cache_path} | "
+                f"parquet={pq_path} | err={msg[:200]}",
+                flush=True,
+            )
+            return
+        raise
     pq_path = cache_path.with_suffix(".parquet")
     cache.export_parquet(pq_path)
     print(
