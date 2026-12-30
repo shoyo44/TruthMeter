@@ -125,3 +125,29 @@ def test_conflict_injector_rates():
     assert sum(1 for s in c20 if s.metadata["conflict_injected"]) == 2
     assert sum(1 for s in c50 if s.metadata["conflict_injected"]) == 5
     assert all(s.perturbation == "conflict_50" for s in c50)
+
+
+def test_inject_conflicts_chart_creates_cross_modal_text_pair():
+    sample = QuerySample(
+        query_id="chart_test_1",
+        dataset="chartqa_unanswerable",
+        question="Did accuracy improve?",
+        evidence=[
+            EvidenceItem(
+                evidence_id="chart_0",
+                text="Accuracy rises from 0.45 to 0.85 across epochs.",
+                modality="chart",
+                image_path="chart_0.png",
+            )
+        ],
+    )
+    perturbed = inject_conflicts([sample], rate=1.0, seed=42)[0]
+    assert perturbed.metadata["conflict_injected"] is True
+    assert len(perturbed.evidence) == 2
+    orig, contra = perturbed.evidence
+    assert orig.modality == "chart"
+    assert contra.modality == "text"
+    assert contra.image_path is None
+    assert contra.metadata["perturbed_contradiction"] is True
+    assert contra.metadata["source_modality"] == "chart"
+    assert (orig.modality in ("figure", "chart")) ^ (contra.modality in ("figure", "chart"))

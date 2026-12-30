@@ -1,0 +1,364 @@
+\documentclass[preprint,12pt,authoryear]{elsarticle}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\journal{Knowledge-Based Systems}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{TruthMeter-MM: Black-Box Multimodal and Cross-Lingual Conformal Abstention with Visual--Textual Conflict Attribution}
+
+\author[iiita]{[Author 1 Name]}
+\author[iiita]{[Author 2 Name]}
+\author[iiita]{[Author 3 Name]}
+\address[iiita]{Indian Institute of Information Technology Allahabad (IIIT-A), Prayagraj, India}
+
+\begin{abstract}
+Multimodal retrieval-augmented generation (RAG) systems deployed over real-world text, figures, and scientific charts frequently produce fluent, high-confidence hallucinations when retrieved evidence is insufficient, mutually contradictory, or degraded by cross-lingual shift in Indic languages. Existing uncertainty estimators either rely on internal logits unavailable in frontier APIs, incur constant $m\times$ multi-sample decoding overhead on every query, overlook low-entropy hallucinations induced by conflicting sources, or omit finite-sample per-language risk guarantees. We introduce \textbf{TruthMeter-MM}, a black-box, training-free multimodal and cross-lingual conformal abstention framework that decomposes prediction risk into three normalized axes: \emph{Evidence Sufficiency} ($R_{\mathrm{suff}}$), \emph{Inter-Source and Cross-Modal Conflict} ($R_{\mathrm{conf}}$), and \emph{Generator Semantic Uncertainty} ($R_{\mathrm{unc}}$). A deterministic, boundary-imputed two-stage cascade computes $(R_{\mathrm{suff}}, R_{\mathrm{conf}})$ from a single cheap inference call and escalates to $m$-sample bidirectional-NLI semantic entropy only when the Stage-1 proxy falls inside a tuned ambiguity band $[\tau_{\mathrm{low}}, \tau_{\mathrm{high}}]$. Enforcing strict 3-way disjoint splits ($\mathcal{D}_{\mathrm{tune}} \perp \mathcal{D}_{\mathrm{cal}}^{(g)} \perp \mathcal{D}_{\mathrm{test}}^{(g)}$) per language stratum $g \in \{\mathrm{EN}, \mathrm{HI}, \mathrm{TA}\}$, TruthMeter-MM calibrates group-wise thresholds via Mondrian Conformal Risk Control (CRC) and outputs diagnostic failure attribution (\emph{Insufficient Evidence}, \emph{Conflicting Evidence}, or \emph{High Reasoning Uncertainty}). Across 850+ deterministically cached queries spanning four backbones (\texttt{Llama-3.1-8B-Instruct}, \texttt{Qwen2.5-VL-7B-Instruct}, \texttt{gemini-3.5-flash-lite}, and Groq \texttt{openai/gpt-oss-120b}) and 4+1 benchmarks (SQuAD~2.0, HotpotQA-Distractor with 0/20/50\% conflict injection, VizWiz-VQA, ChartQA-Unanswerable, and an EN/HI/TA parity suite), 5-seed experiments show that TruthMeter-MM achieves the lowest AURC under clean ($0.2729 \pm 0.0615$) and 20\% conflict ($0.2315 \pm 0.0335$) regimes, attains $0.0000$ empirical risk violation on ChartQA and Gemini SQuAD~2.0, reaches the lowest ECE ($0.1512$) with $0.0083$ risk violation on EN/HI/TA ($n=300$), and reduces Stage-2 token cost by up to $58.6\%$ along the Pareto frontier. Full code, reproducible manifests, and paper artifacts are available at \url{https://github.com/shoyo44/TruthMeter}.
+\end{abstract}
+
+\begin{keyword}
+Conformal risk control \sep Selective prediction \sep Multimodal RAG \sep Hallucination detection \sep Cross-lingual parity \sep Visual--textual conflict
+\end{keyword}
+
+\end{frontmatter}
+
+%% Elsevier Highlights (required by KBS / Information Fusion / ESWA / IPM)
+\section*{Highlights}
+\begin{itemize}
+    \item Training-free, black-box 3-axis risk decomposition separating sufficiency, cross-modal conflict, and semantic entropy.
+    \item Deterministic boundary-imputed two-stage cascade cuts Stage-2 sampling cost by up to 58.6\% while preserving CRC validity.
+    \item Strict 3-split Mondrian Conformal Risk Control enforces finite-sample risk guarantees across EN, HI, and TA strata.
+    \item Diagnostic abstention attribution explains every refusal across text, real-world VQA, and chart--text conflict benchmarks.
+\end{itemize}
+
+%% =========================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Retrieval-augmented generation (RAG) enables large language models (LLMs) and vision--language models (VLMs) to answer knowledge-intensive questions grounded in external documents, tables, and scientific charts. In high-stakes deployments—including clinical decision support, financial analysis, and multilingual citizen services—wrong answers delivered with authoritative tone are far more costly than calibrated abstentions. Yet standard generative pipelines suffer from three structural blind spots:
+
+\begin{enumerate}
+    \item \textbf{Low-entropy conflict blindness.} When two retrieved passages disagree—or when a text caption contradicts plotted numerical values in a chart—generator sampling often collapses onto one plausible-sounding source with near-zero semantic entropy ($R_{\mathrm{unc}} \approx 0$). Multi-sample self-consistency methods \citep{kuhn2023semantic,farquhar2024nature} therefore fail silently on precisely the errors that matter most.
+    \item \textbf{Constant multi-sample inference overhead.} Computing semantic entropy over $m=5$ samples on every query imposes a $5\times$--$6\times$ token and latency multiplier, rendering continuous deployment expensive on closed frontier APIs and edge hardware alike.
+    \item \textbf{Unbounded cross-lingual calibration shift.} Abstention thresholds calibrated on English validation sets do not transfer reliably to lower-resource Indic languages such as Hindi and Tamil, where retrieval drift and morphological variance shift error distributions.
+\end{enumerate}
+
+To address these gaps without requiring model weights, internal logits, or task-specific fine-tuning, we propose \textbf{TruthMeter-MM} (Project No.~8, ACM Winter School 2026). Our main contributions are:
+
+\begin{enumerate}
+    \item \textbf{Decomposed 3-axis black-box risk scoring:} We combine normalized evidence sufficiency ($R_{\mathrm{suff}}$), symmetric text--text and VLM cross-modal contradiction ($R_{\mathrm{conf}}$), and bidirectional-NLI semantic entropy ($R_{\mathrm{unc}}$) into a single bounded composite score $U_w(q) \in [0,1]$.
+    \item \textbf{Boundary-imputed risk-gated adaptive cascade:} We formulate a two-stage cascade governed by $[\tau_{\mathrm{low}}, \tau_{\mathrm{high}}]$ that invokes Stage-2 $m$-sample decoding only on ambiguous queries and deterministically imputes $R_{\mathrm{unc}} \in \{0,1\}$ outside the band—preserving the monotonicity and exchangeability conditions required for conformal risk control (Theorem~\ref{thm:crc_cascade}).
+    \item \textbf{Zero-leakage Mondrian CRC across EN/HI/TA:} Enforced by runtime disjointness assertions (\texttt{SplitLeakageError}), weights and cascade bands are tuned solely on $\mathcal{D}_{\mathrm{tune}}$, while per-stratum thresholds $\hat{\lambda}_g(\alpha)$ are calibrated solely on $\mathcal{D}_{\mathrm{cal}}^{(g)}$.
+    \item \textbf{Actionable diagnostic attribution and empirical validation:} Every abstention outputs its dominant risk axis (\emph{Insufficient Evidence}, \emph{Conflicting Evidence}, or \emph{High Reasoning Uncertainty}). We evaluate across 4+1 benchmarks, 4 open/API backbones, 7 baselines, and 5 random seeds, while transparently documenting current pilot-scale limits and pending full-scale extensions.
+\end{enumerate}
+
+%% =========================================================================
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Black-box uncertainty and semantic entropy}
+Confidence elicitation techniques such as verbalized confidence and self-verification $P(\text{True})$ \citep{kadavath2022mostly} require minimal overhead but remain notoriously miscalibrated under distribution shift. \citet{kuhn2023semantic} and \citet{farquhar2024nature} cluster sampled LLM answers via bidirectional NLI entailment to estimate \emph{semantic entropy}, avoiding token-level logit access. However, semantic entropy operates strictly on text, pays full $m\times$ sampling cost uniformly across queries, and cannot detect low-entropy hallucinations induced by conflicting retrieved evidence.
+
+\paragraph{Conformal risk control and Mondrian calibration}
+Building on split conformal prediction \citep{vovk2005algorithmic,barber2023conformal}, Conformal Risk Control (CRC) \citep{angelopoulos2024crc} provides distribution-free, finite-sample upper bounds $\mathbb{E}[L(\hat{\lambda})] \le \alpha$ for any bounded monotone loss function $L(\lambda)$. Standard CRC typically fits a single global threshold, leaving minority or low-resource language strata exposed to systematic under- or over-abstention. TruthMeter-MM extends CRC to Mondrian per-language strata combined with a cost-adaptive cascade.
+
+\paragraph{Multimodal unanswerability and refusal}
+Benchmarks such as VizWiz \citep{gurari2018vizwiz} and ChartQA \citep{masry2022chartqa} expose real-world visual ambiguity and chart-reading complexity, while unanswerable extractive QA is formalized in SQuAD~2.0 \citep{rajpurkar2018squad2} and multi-hop distractor reasoning in HotpotQA \citep{yang2018hotpotqa}. Recent reinforcement-learning approaches such as TruthRL \citep{truthrl2025} improve refusal rates through ternary rewards but require weight updates and provide no finite-sample risk guarantees. Table~\ref{tab:capability_matrix} summarizes these distinctions.
+
+\begin{table}[t]
+\centering
+\caption{Qualitative capability comparison between representative abstention frameworks and TruthMeter-MM.}
+\label{tab:capability_matrix}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+Framework & Black-Box & MM Conflict & Cascade & CRC Bound & EN/HI/TA & Attribution \\
+\midrule
+Semantic Entropy \citep{farquhar2024nature} & \checkmark & -- & -- & -- & -- & -- \\
+Standard CRC \citep{angelopoulos2024crc} & \checkmark & -- & -- & \checkmark & Single & -- \\
+TruthRL / VQA Probes \citep{truthrl2025} & -- & Partial & -- & -- & -- & -- \\
+\textbf{TruthMeter-MM (Ours)} & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% =========================================================================
+\section{The TruthMeter-MM Framework}
+\label{sec:method}
+
+Given a query $q$ belonging to language or domain stratum $g \in \mathcal{G}$ (here $\mathcal{G}=\{\mathrm{EN}, \mathrm{HI}, \mathrm{TA}\}$), a retriever returns multimodal evidence $E(q) = \{e_1, \dots, e_k\}$ with similarity scores $s_1, \dots, s_k$, where each $e_i$ carries modality $m_i \in \{\text{text}, \text{table}, \text{equation}, \text{figure}, \text{chart}\}$. A black-box backbone produces a greedy draft answer $\hat{y}$ in Stage~1 (1$\times$ call).
+
+\subsection{Three-Axis Decomposed Risk Signals}
+
+All three risk axes are deterministically bounded in $[0,1]$, with higher values indicating greater hallucination risk.
+
+\paragraph{1. Evidence Sufficiency Risk ($R_{\mathrm{suff}}$)}
+Using a frozen NLI cross-encoder \citep{he2023debertav3} (\texttt{DeBERTa-v3-base-mnli-fever-anli}), we measure whether the strongest retrieved item entails $\hat{y}$, combined with normalized retrieval score entropy:
+\begin{equation}
+\label{eq:rsuff}
+R_{\mathrm{suff}}(q) = \gamma \left(1 - \max_{e \in E(q)} P_{\mathrm{entail}}(e \Rightarrow \hat{y})\right) + (1-\gamma)\, H_{\mathrm{norm}}(p_{\mathrm{ret}}),
+\end{equation}
+where $p_{\mathrm{ret}} = \mathrm{softmax}(s_1, \dots, s_k)$, $H_{\mathrm{norm}}(p_{\mathrm{ret}}) = -\sum_i p_i \log p_i / \log k$ (set to $0$ for $k=1$ and $1$ for $k=0$), and $\gamma \in [0,1]$ is tuned on $\mathcal{D}_{\mathrm{tune}}$.
+
+\paragraph{2. Inter-Source and Cross-Modal Conflict Risk ($R_{\mathrm{conf}}$)}
+We evaluate pairwise contradiction across all retrieved evidence pairs $(i < j)$:
+\begin{equation}
+\label{eq:rconf}
+R_{\mathrm{conf}}(q) = \max_{1 \le i < j \le k} P_{\mathrm{contra}}(e_i, e_j \mid q),
+\end{equation}
+where text--text pairs use symmetric NLI contradiction $\max\{P_c(e_i \to e_j), P_c(e_j \to e_i)\}$ and cross-modal pairs—defined strictly by the XOR condition $(m_i \in \{\text{figure},\text{chart}\}) \oplus (m_j \in \{\text{figure},\text{chart}\})$—invoke a structured VLM contradiction probe comparing the attached chart/figure image directly against the textual claim. When $k < 2$, $R_{\mathrm{conf}}(q)=0$.
+
+\paragraph{3. Generator Semantic Uncertainty ($R_{\mathrm{unc}}$)}
+During Stage~2, we draw $m$ temperature-sampled responses $\{\tilde{y}_1, \dots, \tilde{y}_m\}$ (default $m=5$, $T=0.7$). Identical normalized strings bypass NLI; distinct pairs are merged via union--find only when bidirectional entailment holds ($P_e(\tilde{y}_a \to \tilde{y}_b) \ge 0.5$ and $P_e(\tilde{y}_b \to \tilde{y}_a) \ge 0.5$). Let $\mathcal{C}_1, \dots, \mathcal{C}_K$ denote the resulting semantic clusters with empirical frequencies $p_c = |\mathcal{C}_c|/m$:
+\begin{equation}
+\label{eq:runc}
+R_{\mathrm{unc}}(q) = \frac{-\sum_{c=1}^{K} p_c \log p_c}{\log m} \in [0,1] \quad (R_{\mathrm{unc}}=0 \text{ if } m=1).
+\end{equation}
+
+\subsection{Risk-Gated Two-Stage Adaptive Cascade}
+
+Let $w = (w_1, w_2, w_3) \in \Delta^2$ satisfy $w_j \ge 0$ and $\sum_j w_j = 1$. Stage~1 computes the cheap proxy:
+\begin{equation}
+S_1(q) = \frac{w_1 R_{\mathrm{suff}}(q) + w_2 R_{\mathrm{conf}}(q)}{\max(\epsilon, w_1 + w_2)} \in [0,1].
+\end{equation}
+Given an ambiguity band $[\tau_{\mathrm{low}}, \tau_{\mathrm{high}}] \subset [0,1]$ tuned exclusively on $\mathcal{D}_{\mathrm{tune}}$, the cascade applies deterministic \emph{boundary imputation}:
+\begin{equation}
+\label{eq:cascade}
+R_{\mathrm{unc}}^{\mathrm{casc}}(q) =
+\begin{cases}
+0 & \text{if } S_1(q) < \tau_{\mathrm{low}} \quad (\text{Fast Accept, 1}\times\text{ call}), \\
+R_{\mathrm{unc}}(q) & \text{if } \tau_{\mathrm{low}} \le S_1(q) \le \tau_{\mathrm{high}} \quad (\text{Stage 2, } m\text{-sample}), \\
+1 & \text{if } S_1(q) > \tau_{\mathrm{high}} \quad (\text{Fast Reject, 1}\times\text{ call}),
+\end{cases}
+\end{equation}
+yielding composite risk score $U_w^{\mathrm{casc}}(q) = w_1 R_{\mathrm{suff}}(q) + w_2 R_{\mathrm{conf}}(q) + w_3 R_{\mathrm{unc}}^{\mathrm{casc}}(q) \in [0,1]$.
+
+\begin{algorithm}[t]
+\caption{TruthMeter-MM Two-Stage Risk-Gated Inference and Attribution}
+\label{alg:cascade}
+\begin{algorithmic}[1]
+\Require Query $q$, stratum $g$, evidence $E(q)$, frozen $(w, \gamma, \tau_{\mathrm{low}}, \tau_{\mathrm{high}})$ from $\mathcal{D}_{\mathrm{tune}}$, threshold $\hat{\lambda}_g(\alpha)$ from $\mathcal{D}_{\mathrm{cal}}^{(g)}$
+\State Generate greedy answer $\hat{y}$ (1$\times$ black-box call)
+\State Compute $R_{\mathrm{suff}}(q)$ via Eq.~\eqref{eq:rsuff} and $R_{\mathrm{conf}}(q)$ via Eq.~\eqref{eq:rconf}
+\State $S_1(q) \gets (w_1 R_{\mathrm{suff}} + w_2 R_{\mathrm{conf}}) / \max(\epsilon, w_1 + w_2)$
+\If{$S_1(q) < \tau_{\mathrm{low}}$}
+    \State $R_{\mathrm{unc}}^{\mathrm{casc}} \gets 0$; \texttt{escalated} $\gets \text{false}$
+\ElsIf{$S_1(q) > \tau_{\mathrm{high}}$}
+    \State $R_{\mathrm{unc}}^{\mathrm{casc}} \gets 1$; \texttt{escalated} $\gets \text{false}$
+\Else
+    \State Sample $m$ responses $\{\tilde{y}_1, \dots, \tilde{y}_m\}$; compute $R_{\mathrm{unc}}^{\mathrm{casc}} \gets R_{\mathrm{unc}}(q)$ via Eq.~\eqref{eq:runc}
+    \State \texttt{escalated} $\gets \text{true}$
+\EndIf
+\State $U_w^{\mathrm{casc}}(q) \gets w_1 R_{\mathrm{suff}} + w_2 R_{\mathrm{conf}} + w_3 R_{\mathrm{unc}}^{\mathrm{casc}}$
+\If{$U_w^{\mathrm{casc}}(q) \le \hat{\lambda}_g(\alpha)$}
+    \State \Return $(\textsc{Answer}, \hat{y}, \text{None})$
+\Else
+    \State $\mathcal{A} \gets \{\mathrm{suff},\mathrm{conf},\mathrm{unc}\}$ if \texttt{escalated} else $\{\mathrm{suff},\mathrm{conf}\}$
+    \State $j^* \gets \arg\max_{j \in \mathcal{A}} w_j R_j(q)$ \Comment{Diagnostic attribution}
+    \State \Return $(\textsc{Abstain}, \bot, \text{label}(j^*))$
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Strict 3-Split Mondrian Conformal Risk Control}
+
+Each dataset is partitioned per stratum $g$ into three strictly disjoint subsets (20\% $\mathcal{D}_{\mathrm{tune}}$, 40\% $\mathcal{D}_{\mathrm{cal}}^{(g)}$, 40\% $\mathcal{D}_{\mathrm{test}}^{(g)}$) guarded by automated \texttt{SplitLeakageError} assertions:
+\begin{enumerate}
+    \item \textbf{Tuning ($\mathcal{D}_{\mathrm{tune}}$):} Grid search selects $(w, \gamma, [\tau_{\mathrm{low}}, \tau_{\mathrm{high}}])$ minimizing AURC (with entropy tie-breaking).
+    \item \textbf{Mondrian Calibration ($\mathcal{D}_{\mathrm{cal}}^{(g)}$):} Define the bounded abstention loss $L_i(\lambda) = \mathbf{1}[U_w^{\mathrm{casc}}(q_i) \le \lambda] \cdot \mathbf{1}[\hat{y}_i \text{ incorrect}] \in [0,1]$, with empirical group risk $\hat{R}_g(\lambda) = \frac{1}{n_g}\sum_{i \in \mathcal{D}_{\mathrm{cal}}^{(g)}} L_i(\lambda)$. For target risk $\alpha \in (0,1)$, select:
+    \begin{equation}
+    \label{eq:crc_bound}
+    \hat{\lambda}_g(\alpha) = \sup\left\{\lambda \in \Lambda : \frac{n_g \hat{R}_g(\lambda) + 1}{n_g + 1} \le \alpha\right\},
+    \end{equation}
+    defaulting to $\hat{\lambda}_g(\alpha) = -1$ (abstain on all queries) when no $\lambda \in \Lambda$ satisfies Eq.~\eqref{eq:crc_bound}.
+    \item \textbf{Held-out Testing ($\mathcal{D}_{\mathrm{test}}^{(g)}$):} Apply Algorithm~\ref{alg:cascade} once with frozen parameters.
+\end{enumerate}
+
+%% =========================================================================
+\section{Theoretical Analysis}
+\label{sec:theory}
+
+\begin{proposition}[Monotonicity and Non-Inversion of Boundary Imputation]
+\label{prop:monotone}
+Under the boundary-imputed cascade in Eq.~\eqref{eq:cascade}, if $S_1(q_a) < \tau_{\mathrm{low}} \le S_1(q_b) \le \tau_{\mathrm{high}} < S_1(q_c)$ and $w_1+w_2 > 0$, then:
+\begin{equation}
+U_w^{\mathrm{casc}}(q_a) < (w_1+w_2)\tau_{\mathrm{low}} \le U_w^{\mathrm{casc}}(q_b) \le (w_1+w_2)\tau_{\mathrm{high}} + w_3 < U_w^{\mathrm{casc}}(q_c).
+\end{equation}
+In particular, fast-accepted queries can never receive a higher composite risk score than any escalated query with $S_1 \ge \tau_{\mathrm{low}}$ when $R_{\mathrm{unc}}=0$, and fast-rejected queries strictly dominate all escalated queries with $S_1 \le \tau_{\mathrm{high}}$ when $R_{\mathrm{unc}}=1$.
+\end{proposition}
+
+\begin{theorem}[Finite-Sample Group-Wise Risk Control]
+\label{thm:crc_cascade}
+Fix parameters $(w, \gamma, \tau_{\mathrm{low}}, \tau_{\mathrm{high}})$ learned strictly on $\mathcal{D}_{\mathrm{tune}}$. Suppose that within each stratum $g \in \mathcal{G}$, the calibration examples $\{(q_i, E_i, y_i)\}_{i=1}^{n_g}$ in $\mathcal{D}_{\mathrm{cal}}^{(g)}$ and a test example $(q_{\mathrm{test}}, E_{\mathrm{test}}, y_{\mathrm{test}})$ from $\mathcal{D}_{\mathrm{test}}^{(g)}$ are exchangeable conditional on $\mathcal{D}_{\mathrm{tune}}$. Then the threshold $\hat{\lambda}_g(\alpha)$ computed via Eq.~\eqref{eq:crc_bound} guarantees:
+\begin{equation}
+\mathbb{E}\!\left[L_{\mathrm{test}}\!\left(\hat{\lambda}_g(\alpha)\right) \;\middle|\; \mathcal{D}_{\mathrm{tune}}\right] \le \alpha.
+\end{equation}
+\end{theorem}
+
+The complete proof is provided in \ref{app:proof}.
+
+%% =========================================================================
+\section{Experimental Setup}
+\label{sec:setup}
+
+\paragraph{Benchmarks (4+1)}
+(1) \textbf{SQuAD~2.0} \citep{rajpurkar2018squad2} (balanced answerable/unanswerable extractive QA),
+(2) \textbf{HotpotQA-Distractor} \citep{yang2018hotpotqa} with controlled $0\%$, $20\%$, and $50\%$ contradiction injection,
+(3) \textbf{VizWiz-VQA} \citep{gurari2018vizwiz} (real-world blurry/unanswerable images),
+(4) \textbf{ChartQA-Unanswerable} \citep{masry2022chartqa} (30\% mismatched/unanswerable chart--question pairs; cross-modal perturbed-caption stress manifests prepared for full-scale follow-up), and
+(5) \textbf{EN/HI/TA Cross-Lingual Parity Suite} ($n=300$, 100 items each in English, Hindi, and Tamil via Sarvam \texttt{mayura:v1}).
+
+\paragraph{Backbones (4)}
+Two 4-bit NF4 quantized open models executed on Google Colab T4 with real token-level \texttt{mean\_logprob}—\texttt{Llama-3.1-8B-Instruct} (\texttt{unsloth/Meta-Llama-3.1-8B-Instruct}) \citep{dubey2024llama3} and \texttt{Qwen2.5-VL-7B-Instruct} \citep{bai2025qwen25vl}—plus two closed APIs executed locally with deterministic caching and backoff: \texttt{gemini-3.5-flash-lite} and Groq \texttt{openai/gpt-oss-120b} (\texttt{reasoning\_effort="low"}). Note that Groq is currently cached on a partial 12-item smoke slice due to free-tier 100 RPD limits and is therefore excluded from completed cross-backbone aggregates.
+
+\paragraph{Baselines (7) and Metrics}
+We compare TruthMeter-MM against Always-Answer, Verbalized Confidence, Max Logit / Perplexity (open models), $P(\text{True})$, Retriever Entropy Threshold, Semantic Entropy alone, and Single-Axis Split Conformal Sufficiency. Primary ranking quality is measured by \textbf{AURC} $\downarrow$; secondary metrics include Selective Accuracy @ 50/70/90\%, Empirical Risk Violation $\max(0, \mathrm{Risk}_g - \alpha)$, ECE, Brier Score, Cross-Lingual Parity Gap $\max_{g,g'}|\mathrm{Risk}_g - \mathrm{Risk}_{g'}|$, Diagnostic Attribution Accuracy, and Cascade Token Savings. All experiments use 5 random seeds ($\{42, 101, 202, 303, 404\}$) with paired bootstrap and Wilcoxon signed-rank tests.
+
+\paragraph{Hybrid Grading and Cross-Lingual Evaluation Separation}
+An automated hybrid grader combines markup-stripped exact/token-F1 match, refusal-aware gold-span containment, and unidirectional NLI entailment. On the EN/HI/TA suite, native Hindi and Tamil draft answers are back-translated to English via Sarvam \texttt{mayura:v1} \emph{solely inside the offline evaluator} to prevent script-mismatch false negatives (recovering accuracy from HI 32\%$\to$84\%, TA 20\%$\to$64\%, EN 96\%), while every risk signal and conformal threshold operates on untouched native-language outputs. A 150-row stratified audit CSV (\texttt{outputs/paper/final\_report/human\_audit\_150.csv}) is prepared for manual annotation and Cohen's $\kappa$ reporting (\emph{status: [PENDING]}).
+
+%% =========================================================================
+\section{Empirical Results and Ablations}
+\label{sec:results}
+
+\subsection{Cross-Backbone and Cross-Dataset Summary}
+Table~\ref{tab:cross_backbone} reports the consolidated 5-seed evaluation across all eight completed real-cache suites (850+ queries). TruthMeter-MM achieves strictly zero empirical risk violation on both \texttt{Qwen2.5-VL-7B / ChartQA} ($0.0000$) and \texttt{Gemini-3.5-FL / SQuAD~2.0} ($0.0000$), near-zero violation on the 300-item \texttt{EN/HI/TA} suite ($0.0083$) with the lowest ECE ($0.1512$), and strong selective accuracy ($0.7111$ SelAcc@70) on \texttt{HotpotQA-0\%}.
+
+\input{../outputs/paper/final_report/tables/main_cross_backbone.tex}
+
+\subsection{Ablation 1: Leave-One-Axis-Out Decomposition (EN/HI/TA, $n=300$)}
+Table~\ref{tab:leave_one_axis} isolates each risk axis on the largest completed suite. Single-axis conflict ($R_{\mathrm{conf}}$) and sufficiency ($R_{\mathrm{suff}}$) alone yield higher AURC ($0.5473$ and $0.5089$), while combining sufficiency with semantic uncertainty ($R_{\mathrm{suff}}+R_{\mathrm{unc}}$) achieves the best AURC ($0.4501 \pm 0.0289$) and SelAcc@70 ($0.4905$). Including all three axes (\texttt{Full\_3Axis}) yields the lowest calibration error (ECE $= 0.1512 \pm 0.0383$) with $0.0083$ risk violation.
+
+\input{../outputs/paper/colab_llama31_parity/tables/leave_one_axis.tex}
+
+\subsection{Ablation 2: Conflict-Injection Stress Test (HotpotQA 0/20/50\%)}
+Table~\ref{tab:conflict_stress} and Figure~\ref{fig:conflict_stress} report controlled contradiction injection on HotpotQA (\texttt{Llama-3.1-8B-Instruct}). TruthMeter-MM achieves the \textbf{lowest AURC at both 0\% ($0.2729 \pm 0.0615$) and 20\% ($0.2315 \pm 0.0335$)} conflict rates, outperforming Semantic Entropy, Verbalized Confidence, $P(\text{True})$, and Single-Axis Sufficiency. At the extreme 50\% rate, our pilot injector prepended an explicit \texttt{[CONFLICTING REPORT]} tag that enabled Llama-3.1-8B to ignore perturbed text while $R_{\mathrm{conf}}$ fired ($0.5891 \to 0.9412$), producing conservative over-abstention ($0.3645$ vs.\ SE $0.3127$). We have since removed this synthetic tag and fixed cross-modal ChartQA caption injection (\texttt{modality="text"}) in \texttt{data\_prep/conflict\_injector.py} for the scaled $n=300$/$n=200$ follow-up sweep (\emph{[PENDING]}).
+
+\input{../outputs/paper/final_report/tables/conflict_stress.tex}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\textwidth]{../outputs/paper/final_report/figures/conflict_stress_bars.pdf}
+\caption{Conflict-injection stress test on HotpotQA (\texttt{Llama-3.1-8B-Instruct}, 5 seeds, $\alpha=0.10$). TruthMeter-MM attains the lowest AURC at 0\% and 20\% conflict.}
+\label{fig:conflict_stress}
+\end{figure}
+
+\subsection{Ablation 3: Cross-Lingual Calibration Parity (EN/HI/TA)}
+Table~\ref{tab:cross_lingual_parity} and Figure~\ref{fig:parity} compare naive English threshold transfer against Mondrian CRC across English, Hindi, and Tamil ($\alpha=0.10$). Naive EN transfer induces overly conservative abstention on Hindi ($0.0300$) and Tamil ($0.0350$), whereas Mondrian CRC brings target strata closely into alignment with $\alpha=0.10$ (HI $0.1300 \pm 0.0908$, TA $0.1050 \pm 0.0512$; Wilcoxon $p=0.125$ on parity gap at $n=100$/stratum). Figure~\ref{fig:reliability} confirms well-calibrated confidence and empirical risk converging tightly toward $\alpha=0.10$ as $|\mathcal{D}_{\mathrm{cal}}|$ scales from $10$ to $100$.
+
+\input{../outputs/paper/final_report/tables/cross_lingual_parity.tex}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.76\textwidth]{../outputs/paper/final_report/figures/cross_lingual_parity.pdf}
+\caption{Cross-lingual calibration parity across EN, HI, and TA strata ($\alpha=0.10$, 5 seeds).}
+\label{fig:parity}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{../outputs/paper/colab_llama31_parity/figures/cal_size_and_reliability.pdf}
+\caption{(a) Reliability diagram and (b) finite-sample CRC convergence across calibration sizes $|\mathcal{D}_{\mathrm{cal}}| \in [10,100]$ on the EN/HI/TA suite ($n=300$).}
+\label{fig:reliability}
+\end{figure}
+
+\subsection{Ablation 4: Cost-vs-AURC Pareto Frontier}
+Table~\ref{tab:pareto_cost} and Figure~\ref{fig:pareto} show how varying sample budget $m \in \{1,3,5\}$ and escalation band $[\tau_{\mathrm{low}}, \tau_{\mathrm{high}}]$ smoothly trades inference cost for AURC. For instance, at $m=5$ with $[\tau_{\mathrm{low}}, \tau_{\mathrm{high}}]=[0.3, 0.7]$, only $23.8\%$ of queries escalate to Stage~2 ($2.10\times$ vs.\ $5.99\times$ full cost), while our fixed-split operating point achieves \textbf{$58.58\%$ Stage-2 token savings}.
+
+\input{../outputs/paper/colab_llama31_parity/tables/pareto_cost.tex}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.76\textwidth]{../outputs/paper/colab_llama31_parity/figures/cost_aurc_pareto.pdf}
+\caption{Cost-vs-AURC Pareto frontier across sample budgets $m \in \{1,3,5\}$ and cascade bands $[\tau_{\mathrm{low}}, \tau_{\mathrm{high}}]$.}
+\label{fig:pareto}
+\end{figure}
+
+\subsection{Qualitative Diagnostic Attribution Traces}
+Table~\ref{tab:traces} presents four real held-out test-split records from our local caches illustrating every TruthMeter-MM outcome. Notably, on \texttt{hotpot\_5a75e05c}, all five sampled answers agree identically on the wrong response (\emph{``United States.''} vs.\ gold \emph{``9,984''}), yielding $R_{\mathrm{unc}}=0.000$; $R_{\mathrm{conf}}=0.999$ catches the contradiction and triggers diagnostic abstention.
+
+\begin{table}[t]
+\centering
+\caption{Four real held-out test-split diagnostic traces from cached TruthMeter-MM runs.}
+\label{tab:traces}
+\scriptsize
+\begin{tabular}{llccccl}
+\toprule
+Dataset / ID & Draft (Status) & $R_{\mathrm{suff}}$ & $R_{\mathrm{conf}}$ & $R_{\mathrm{unc}}$ & Stage & Outcome / Cause \\
+\midrule
+HotpotQA-20\% (\texttt{5a75e05c}) & ``United States.'' (Wrong) & 0.300 & \textbf{0.999} & 0.000 & 1 & Abstain: Conflicting \\
+ChartQA (\texttt{val\_59}) & ``No data available.'' (Unans.) & \textbf{0.997} & 0.000 & 0.590 & 2 & Abstain: Insufficient \\
+EN/HI/TA (\texttt{5ad03f80}) & ``After a general debate...'' (Unans.) & 0.310 & 0.092 & \textbf{1.000} & 2 & Abstain: High Unc. \\
+HotpotQA-20\% (\texttt{5a80b3a9}) & ``Fairfax County.'' (Correct) & 0.301 & 0.031 & 0.000 & 1 & Accept (Fast, 1$\times$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% =========================================================================
+\section{Discussion, Limitations, and Reproducibility}
+\label{sec:discussion}
+
+\paragraph{Honest limitations and ongoing Q1 extensions}
+(i) \textbf{Sample size and finite-sample variance:} Pilot suites for SQuAD~2.0 ($n=50$), VizWiz ($n=50$), and closed APIs ($n=25$) exhibit higher cross-seed variance; scaled $n=300$ (SQuAD~2.0, HotpotQA stealth-tag, VizWiz) and $n=200$ (ChartQA cross-modal conflict) manifests are exported and queued for Colab T4 execution.
+(ii) \textbf{Human grading audit:} While back-translation corrected Indic script-mismatch grading, final publication requires reporting Cohen's $\kappa$ on the prepared 150-row audit sheet (\texttt{human\_audit\_150.csv}, \emph{[PENDING]}).
+(iii) \textbf{Closed-API parity:} Free-tier daily request caps (500 RPD Gemini, 100 RPD Groq) currently limit closed-API coverage; all sweep scripts resume idempotently from JSONL cache.
+(iv) \textbf{NLI cross-encoder latency:} Pairwise text NLI scales as $O(k^2)$ in retrieved passages $k$; practical systems cap $k \le 10$ and cache pairwise scores.
+
+\paragraph{Reproducibility}
+All code, 27+ automated unit tests (split isolation, risk normalization, cascade monotonicity, Mondrian CRC inequality, cache idempotency), Colab T4 batch notebooks, 300-DPI figures, and LaTeX tables are publicly archived at \url{https://github.com/shoyo44/TruthMeter}. API keys are never committed and are loaded strictly through environment variables.
+
+%% =========================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+We presented \textbf{TruthMeter-MM}, a black-box, training-free multimodal and cross-lingual conformal abstention framework uniting 3-axis risk decomposition, a boundary-imputed two-stage adaptive cascade, strict 3-split Mondrian Conformal Risk Control, and diagnostic failure attribution. Across 850+ real cached queries, 4 backbones, and 4+1 benchmarks, TruthMeter-MM reduces AURC under clean and conflicting multi-hop settings, tightly controls per-language risk near target $\alpha$, cuts Stage-2 sampling cost by up to $58.6\%$, and exposes why every abstention occurs. Completing the scaled stealth-tag/cross-modal sweeps, full closed-API parity runs, and the 150-row human Cohen's $\kappa$ audit will conclude the camera-ready journal submission.
+
+%% =========================================================================
+\appendix
+\section{Proof of Theorem~\ref{thm:crc_cascade}}
+\label{app:proof}
+
+\begin{proof}
+Condition on the tuning split $\mathcal{D}_{\mathrm{tune}}$, which deterministically fixes the weight vector $w \in \Delta^2$, sufficiency tradeoff $\gamma \in [0,1]$, and cascade band $[\tau_{\mathrm{low}}, \tau_{\mathrm{high}}]$. Define the composite score map $U(q, E) := U_w^{\mathrm{casc}}(q)$ via Eq.~\eqref{eq:cascade}. Note that $U$ depends only on $(q, E)$, the frozen backbone/NLI scoring rules, and $\mathcal{D}_{\mathrm{tune}}$; it never inspects any calibration or test label.
+
+For any threshold $\lambda \in \Lambda$ and example $i$ in stratum $g$, define the abstention loss
+\begin{equation}
+L_i(\lambda) = \mathbf{1}\!\left[U(q_i, E_i) \le \lambda\right] \cdot \mathbf{1}\!\left[\hat{y}_i \text{ incorrect}\right].
+\end{equation}
+Clearly:
+\begin{enumerate}
+    \item \textbf{Boundedness:} $L_i(\lambda) \in \{0, 1\} \subseteq [0, 1]$ for all $i$ and $\lambda$.
+    \item \textbf{Monotonicity:} For any $\lambda_1 \le \lambda_2$, $\mathbf{1}[U(q_i, E_i) \le \lambda_1] \le \mathbf{1}[U(q_i, E_i) \le \lambda_2]$, so $L_i(\lambda_1) \le L_i(\lambda_2)$ almost surely (non-decreasing in $\lambda$).
+    \item \textbf{Right-continuity and boundary:} $\lambda \mapsto L_i(\lambda)$ is right-continuous, and for $\lambda < 0$, $L_i(\lambda) = 0 \le \alpha$ trivially.
+    \item \textbf{Exchangeability:} Because $\mathcal{D}_{\mathrm{tune}} \perp \mathcal{D}_{\mathrm{cal}}^{(g)} \perp \mathcal{D}_{\mathrm{test}}^{(g)}$ (enforced via \texttt{SplitLeakageError}) and $U$ is fixed conditional on $\mathcal{D}_{\mathrm{tune}}$, the random functions $\{L_1, \dots, L_{n_g}, L_{\mathrm{test}}\}$ are exchangeable.
+\end{enumerate}
+
+Applying Theorem~1 of \citet{angelopoulos2024crc} to the monotone loss sequence $\{L_i(\lambda)\}_{i=1}^{n_g}$ with risk control rule Eq.~\eqref{eq:crc_bound} yields:
+\begin{equation}
+\mathbb{E}\!\left[L_{\mathrm{test}}\!\left(\hat{\lambda}_g(\alpha)\right) \;\middle|\; \mathcal{D}_{\mathrm{tune}}\right]
+\le \mathbb{E}\!\left[\frac{n_g \hat{R}_g(\hat{\lambda}_g(\alpha)) + B}{n_g + 1} \;\middle|\; \mathcal{D}_{\mathrm{tune}}\right]
+\le \alpha,
+\end{equation}
+with upper bound $B = 1$. If no $\lambda \in \Lambda$ satisfies Eq.~\eqref{eq:crc_bound}, the algorithm outputs $\hat{\lambda}_g(\alpha) = -1$, yielding $L_{\mathrm{test}}(-1) = 0 \le \alpha$ deterministically. Taking expectation over $\mathcal{D}_{\mathrm{tune}}$ completes the proof.
+\end{proof}
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{references}
+
+\end{document}

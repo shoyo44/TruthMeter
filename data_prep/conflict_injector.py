@@ -114,8 +114,16 @@ def inject_conflicts(
             base = ev_list[0]
             if base.modality in ("figure", "chart"):
                 perturbed_ev, note = perturb_caption_contradiction(base)
+                new_meta = copy.deepcopy(perturbed_ev.metadata)
+                new_meta["source_id"] = base.evidence_id
+                new_meta["source_modality"] = base.modality
                 perturbed_ev = perturbed_ev.model_copy(
-                    update={"evidence_id": f"{base.evidence_id}_contra"}
+                    update={
+                        "evidence_id": f"{base.evidence_id}_contra",
+                        "modality": "text",
+                        "image_path": None,
+                        "metadata": new_meta,
+                    }
                 )
             else:
                 contra_text = perturb_text_contradiction(base.text, seed=seed + idx)

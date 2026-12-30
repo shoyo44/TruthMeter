@@ -11,7 +11,9 @@
 
 > **ACM Winter School 2026 — Project No. 8** (IIIT Allahabad)  
 > 📄 [Research Proposal (PDF)](TruthMeter_Q1_Research_Proposal.pdf) &nbsp;·&nbsp;
-> 📊 [Proposal Slides — 9 Pages (PDF)](TruthMeter_MM_Proposal_Slides.pdf) &nbsp;·&nbsp;
+> 📝 [Q1 Manuscript (LaTeX)](paper/main.tex) &nbsp;·&nbsp;
+> 📊 [Proposal Slides — 10 Pages (PDF)](TruthMeter_MM_Proposal_Slides.pdf) &nbsp;·&nbsp;
+> 🎤 [Speaker Notes & Q&A](slides/speaker_notes.md) &nbsp;·&nbsp;
 > 📓 [Colab T4 Batch Notebook](notebooks/colab_t4_open_inference.ipynb) &nbsp;·&nbsp;
 > 📈 [Paper Summary JSON](outputs/paper/final_report/paper_summary.json)
 
@@ -167,7 +169,8 @@ TruthMeter/
 ├── eval/                    # Hybrid grading + Cohen's κ, metrics, Wilcoxon/bootstrap, ablations, 300-DPI plots, LaTeX
 ├── notebooks/               # Colab T4 4-bit batch inference notebook (Llama-3.1-8B, Qwen2.5-VL-7B, DeBERTa-v3)
 ├── scripts/                 # CLI runners for smoke tests, API sweeps, manifest export, paper report, slide PDF
-├── slides/                  # ACM Winter School 2026 HTML slide deck source
+├── slides/                  # ACM Winter School 2026 HTML slide deck & speaker notes
+├── paper/                   # Elsevier Q1 LaTeX manuscript (main.tex + references.bib)
 ├── docs/                    # Standalone system architecture SVG
 ├── outputs/paper/           # Consolidated LaTeX tables, 300-DPI figures, summary JSON, 150-row audit CSV
 └── tests/                   # 27 pytest checks (split isolation, CRC bound, cascade, NLI/cache, exports)

@@ -42,12 +42,14 @@ def main() -> None:
     parser.add_argument("--n-per-dataset", type=int, default=300)
     parser.add_argument("--parity-per-lang", type=int, default=100)
     parser.add_argument("--conflict-rates", nargs="*", type=float, default=[0.0, 0.2, 0.5])
+    parser.add_argument("--tag", type=str, default="", help="Optional filename tag (e.g. '300' -> squad2_300_clean_seed42.jsonl)")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--out-dir", type=str, default=str(ROOT / "data" / "manifests"))
     args = parser.parse_args()
 
     load_project_env()
     out_dir = Path(args.out_dir)
+    tag_part = f"_{args.tag.strip('_')}" if args.tag.strip() else ""
 
     for ds_name in args.datasets:
         if ds_name == "squad2":
@@ -65,15 +67,15 @@ def main() -> None:
 
         tune, cal, test = stratified_three_way_split(raw, seed=args.seed)
         split_all = tune + cal + test
-        _write_jsonl(split_all, out_dir / f"{ds_name}_clean_seed{args.seed}.jsonl")
+        _write_jsonl(split_all, out_dir / f"{ds_name}{tag_part}_clean_seed{args.seed}.jsonl")
 
-        if ds_name == "hotpotqa":
+        if ds_name in ("hotpotqa", "chartqa"):
             for rate in args.conflict_rates:
                 if rate == 0.0:
                     continue
                 perturbed = inject_conflicts(split_all, rate=rate, seed=args.seed)
                 pct = int(round(rate * 100))
-                _write_jsonl(perturbed, out_dir / f"{ds_name}_conflict{pct}_seed{args.seed}.jsonl")
+                _write_jsonl(perturbed, out_dir / f"{ds_name}{tag_part}_conflict{pct}_seed{args.seed}.jsonl")
 
 
 if __name__ == "__main__":
