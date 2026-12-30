@@ -56,3 +56,5 @@ slides/
 TruthMeter_Q1_Research_Proposal.pdf
 TruthMeter_MM_Proposal_Slides.pdf
 TruthMeter_MM_Proposal_Slides.pptx
+scripts/build_proposal_pdf.py
+scripts/build_proposal_pptx.py
