@@ -111,6 +111,22 @@ def export_cross_lingual_parity_tex(
         lines.append(
             f"{_esc(g)} Risk & {_fmt_ms(naive['group_risks'][g])} & {_fmt_ms(mond['group_risks'][g])} \\\\"
         )
+    if "group_coverages" in naive and "group_coverages" in mond:
+        src_group = transfer_result.get("source_group")
+        lines.append(r"\midrule")
+        for g in groups:
+            if g not in naive["group_coverages"] or g not in mond["group_coverages"]:
+                continue
+            n_cov = naive["group_coverages"][g]
+            m_cov = mond["group_coverages"][g]
+            n_cstr = _fmt_ms(n_cov)
+            m_cstr = _fmt_ms(m_cov)
+            if g != src_group:
+                if float(m_cov["mean"]) > float(n_cov["mean"]) + 1e-9:
+                    m_cstr = f"\\textbf{{{m_cstr}}}"
+                elif float(n_cov["mean"]) > float(m_cov["mean"]) + 1e-9:
+                    n_cstr = f"\\textbf{{{n_cstr}}}"
+            lines.append(f"{_esc(g)} Coverage $\\uparrow$ & {n_cstr} & {m_cstr} \\\\")
     lines.append(r"\midrule")
     n_gap = float(naive["parity_gap"]["mean"])
     m_gap = float(mond["parity_gap"]["mean"])
@@ -128,6 +144,8 @@ def export_cross_lingual_parity_tex(
 def export_conflict_stress_tex(
     stress_result: Mapping[str, Any],
     out_path: str | Path,
+    caption: str = r"Conflict-injection stress test AURC $\downarrow$ across random seeds (mean $\pm$ std).",
+    label: str = "tab:conflict_stress",
 ) -> Path:
     """Export 0%/20%/50% conflict-injection stress table (mean ± std across seeds)."""
     by_rate = stress_result["by_rate"]
@@ -138,8 +156,8 @@ def export_conflict_stress_tex(
     lines = [
         r"\begin{table}[t]",
         r"\centering",
-        r"\caption{Conflict-injection stress test AURC $\downarrow$ across random seeds (mean $\pm$ std).}",
-        r"\label{tab:conflict_stress}",
+        f"\\caption{{{caption}}}",
+        f"\\label{{{label}}}",
         f"\\begin{{tabular}}{{{cols}}}",
         r"\toprule",
         header,
@@ -159,6 +177,15 @@ def export_conflict_stress_tex(
             cells.append(txt)
         rv_txt = _fmt_ms(by_rate[last_rate]["risk_violation"]) if m == "truthmeter_mm" else "--"
         lines.append(f"{_esc(m)} & " + " & ".join(cells) + f" & {rv_txt} \\\\")
+    if any(by_rate[r].get("r_conf_detection_auroc") is not None for r in rates):
+        lines.append(r"\midrule")
+        auroc_cells = [
+            _fmt_ms(by_rate[r]["r_conf_detection_auroc"])
+            if by_rate[r].get("r_conf_detection_auroc") is not None
+            else "--"
+            for r in rates
+        ]
+        lines.append(r"R\_conf Det. AUROC $\uparrow$ & " + " & ".join(auroc_cells) + " & -- \\\\")
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
     return _write(out_path, "\n".join(lines))
 

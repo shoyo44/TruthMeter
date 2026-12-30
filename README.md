@@ -13,9 +13,11 @@
 > 📄 [Research Proposal (PDF)](TruthMeter_Q1_Research_Proposal.pdf) &nbsp;·&nbsp;
 > 📝 [Q1 Manuscript (LaTeX)](paper/main.tex) &nbsp;·&nbsp;
 > 📊 [Proposal Slides — 10 Pages (PDF)](TruthMeter_MM_Proposal_Slides.pdf) &nbsp;·&nbsp;
+> 🖥️ [Proposal Slides — 300-DPI (PPTX)](TruthMeter_MM_Proposal_Slides.pptx) &nbsp;·&nbsp;
 > 🎤 [Speaker Notes & Q&A](slides/speaker_notes.md) &nbsp;·&nbsp;
 > 📓 [Colab T4 Batch Notebook](notebooks/colab_t4_open_inference.ipynb) &nbsp;·&nbsp;
-> 📈 [Paper Summary JSON](outputs/paper/final_report/paper_summary.json)
+> 📈 [Paper Summary JSON](outputs/paper/final_report/paper_summary.json) &nbsp;·&nbsp;
+> ✅ [Verification Script](scripts/verify_reproducibility.py)
 
 Multimodal RAG systems frequently hallucinate with high confidence when retrieved evidence is **insufficient**, when text passages **contradict charts or figures**, or when retrieval quality shifts across **Indic languages (Hindi, Tamil)**. **TruthMeter-MM** is a **100% black-box, training-free** abstention framework that decomposes risk into three interpretable axes, skips expensive multi-sample decoding on easy/hard queries via a **boundary-imputed two-stage cascade**, enforces **finite-sample group-wise risk bounds** via strict 3-split **Mondrian Conformal Risk Control (CRC)**, and explains *why* every abstention occurred.
 
@@ -102,7 +104,7 @@ Let $q$ be a query in stratum $g \in \{\text{EN}, \text{HI}, \text{TA}\}$ with r
 
 All results below are computed from real, deterministically cached generations across **5 random seeds** (`42, 101, 202, 303, 404`) at target risk $\alpha = 0.10$ and exported directly from [`outputs/paper/final_report/paper_summary.json`](outputs/paper/final_report/paper_summary.json).
 
-### Cross-Backbone & Cross-Dataset Performance (2,000+ Cached Queries)
+### Cross-Backbone & Cross-Dataset Performance (2,500+ Cached Queries)
 
 | Backbone / Benchmark | `n` | TruthMeter-MM AURC ↓ | `R_unc` Alone AURC ↓ | `R_suff` Alone AURC ↓ | SelAcc @ 70% ↑ | ECE ↓ | Risk Viol. ↓ |
 | :--- | ---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -112,29 +114,34 @@ All results below are computed from real, deterministically cached generations a
 | **Llama-3.1-8B** / EN–HI–TA Parity | 300 | **`0.4683 ± 0.0613`** | `0.4884` | `0.5089` | `0.4762` | `0.1512` | **`0.0083`** |
 | **Qwen2.5-VL-7B** / ChartQA-0% | 200 | `0.6879 ± 0.0358` | `0.6808` | `0.7837` | `0.2964` | `0.2708` | `0.0175` |
 | **Qwen2.5-VL-7B** / ChartQA-50% | 200 | **`0.6732 ± 0.0312`** | `0.6991` | `0.7834` | `0.2909` | `0.3153` | `0.0159` |
-| **Qwen2.5-VL-7B** / VizWiz-VQA | 50 | `0.5724 ± 0.1062` | `0.4859` | `0.6470` | `0.4154` | `0.2257` | `0.0232` |
+| **Qwen2.5-VL-7B** / VizWiz-VQA | 300 | `0.5695 ± 0.0401` | `0.5515` | `0.6086` | **`0.4795`** | `0.2354` | `0.0207` |
 | **Gemini-3.5-FL** / SQuAD 2.0 | 25 | `0.4113 ± 0.1368` | `0.5178` | `0.3808` | `0.5429` | `0.3551` | **`0.0000`** |
 | **Gemini-3.5-FL** / VizWiz-VQA | 25 | **`0.6213 ± 0.1271`** | `0.6253` | `0.7474` | `0.4000` | `0.2712` | `0.0711` |
+| **Gemini-3.5-FL** / EN–HI–TA Parity | 60 | **`0.3175 ± 0.0513`** | `0.4140` | `0.3823` | `0.5625` | `0.2104` | **`0.0000`** |
 
-> *Honesty note:* Groq `openai/gpt-oss-120b` is verified on partial SQuAD 2.0 smoke caches (`12` + `7` items) due to its free-tier 100 RPD cap; full cross-backbone tables are generated strictly from complete cached suites. On EN–HI–TA, native Hindi/Tamil answers were back-translated via Sarvam `mayura:v1` before grading (raw risk signals untouched) to eliminate script-mismatch false negatives.
+> *Honesty note:* Groq `openai/gpt-oss-120b` is verified on a partial SQuAD 2.0 smoke cache (`10/25` items in `groq_squad2_25.jsonl`, plus earlier `12`-item pilot) due to its free-tier 100 RPD cap; full cross-backbone tables include only complete cached suites. On EN–HI–TA, native Hindi/Tamil answers were back-translated via Sarvam `mayura:v1` before grading (raw risk signals untouched) to eliminate script-mismatch false negatives (Gemini accuracy: EN `100%`, HI `90%`, TA `100%`; Llama accuracy: EN `96%`, HI `84%`, TA `64%`).
 
 ### Text & Cross-Modal Conflict-Injection Stress Tests (5 Seeds, `α = 0.10`)
 
 #### A. Stealth-Tag HotpotQA-300 (`Llama-3.1-8B-Instruct`)
 
-| Conflict Rate | TruthMeter-MM (Ours) | Semantic Entropy | Verbalized Conf. | P(True) | Single-Axis `R_suff` | Risk Viol. |
-| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **0%** | **`0.1576 ± 0.0181`** | `0.2031 ± 0.0208` | `0.2428 ± 0.0089` | `0.2499 ± 0.0176` | `0.2151 ± 0.0198` | **`0.0017`** |
-| **20%** | **`0.1853 ± 0.0224`** | `0.1981 ± 0.0088` | `0.2372 ± 0.0088` | `0.2380 ± 0.0143` | `0.2453 ± 0.0329` | **`0.0100`** |
-| **50%** | **`0.1686 ± 0.0263`** | `0.1968 ± 0.0332` | `0.2482 ± 0.0105` | `0.2430 ± 0.0176` | `0.2389 ± 0.0181` | `0.0250` |
+| Conflict Rate | TruthMeter-MM (Ours) | Semantic Entropy | Verbalized Conf. | P(True) | Single-Axis `R_suff` | Risk Viol. | `R_conf` AUROC ↑ |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **0%** | **`0.1576 ± 0.0181`** | `0.2031 ± 0.0208` | `0.2428 ± 0.0089` | `0.2499 ± 0.0176` | `0.2151 ± 0.0198` | **`0.0017`** | — |
+| **20%** | **`0.1853 ± 0.0224`** | `0.1981 ± 0.0088` | `0.2372 ± 0.0088` | `0.2380 ± 0.0143` | `0.2453 ± 0.0329` | **`0.0100`** | **`0.7658 ± 0.0385`** |
+| **50%** | **`0.1686 ± 0.0263`** | `0.1968 ± 0.0332` | `0.2482 ± 0.0105` | `0.2430 ± 0.0176` | `0.2389 ± 0.0181` | `0.0250` | **`0.7577 ± 0.0136`** |
 
 #### B. Cross-Modal ChartQA-200 (`Qwen2.5-VL-7B-Instruct`, Perturbed Chart Captions)
 
-| Conflict Rate | TruthMeter-MM (Ours) | Semantic Entropy | Verbalized Conf. | P(True) | Single-Axis `R_suff` | Risk Viol. | Conflict Attr. Acc. |
+| Conflict Rate | TruthMeter-MM (Ours) | Semantic Entropy | Verbalized Conf. | P(True) | Single-Axis `R_suff` | Risk Viol. | `R_conf` AUROC ↑ |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **0%** | `0.6879 ± 0.0358` | **`0.6808 ± 0.0156`** | `0.6944 ± 0.0192` | `0.7089 ± 0.0276` | `0.8096 ± 0.0360` | `0.0175` | — |
-| **20%** | `0.6834 ± 0.0376` | **`0.6786 ± 0.0084`** | `0.7074 ± 0.0450` | `0.7184 ± 0.0188` | `0.8177 ± 0.0162` | **`0.0000`** | `16.2%` |
-| **50%** | **`0.6732 ± 0.0312`** | `0.6991 ± 0.0200` | `0.7426 ± 0.0288` | `0.7452 ± 0.0252` | `0.8179 ± 0.0303` | **`0.0159`** | **`44.9%`** |
+| **20%** | `0.6834 ± 0.0376` | **`0.6786 ± 0.0084`** | `0.7074 ± 0.0450` | `0.7184 ± 0.0188` | `0.8177 ± 0.0162` | **`0.0000`** | **`0.9017 ± 0.0326`** |
+| **50%** | **`0.6732 ± 0.0312`** | `0.6991 ± 0.0200` | `0.7426 ± 0.0288` | `0.7452 ± 0.0252` | `0.8179 ± 0.0303` | **`0.0159`** | **`0.9266 ± 0.0350`** |
+
+#### C. Cross-Lingual Calibration Parity (`EN/HI/TA-300`, `α = 0.10`)
+
+Naive EN threshold transfer exhibits a smaller risk parity gap (`0.0550` vs. `0.1300`) **only by refusing 93%–93.5% of Hindi and Tamil queries**. Mondrian CRC recovers **`4.2×` Hindi coverage (`7.0% → 29.5%`)** and **`3.6×` Tamil coverage (`6.5% → 23.5%`)** while keeping EN matched (`20.5%`). See [`outputs/paper/final_report/figures/cross_lingual_parity.png`](outputs/paper/final_report/figures/cross_lingual_parity.png).
 
 ### Key 300-DPI Figures
 
@@ -167,24 +174,50 @@ All results below are computed from real, deterministically cached generations a
 
 ---
 
+## Reviewer Verification & Zero-GPU Reproducibility
+
+To make every number in the paper and slides **independently auditable without API keys or a GPU**, all raw JSONL inference logs (`data/cache/*.jsonl`, **3,032 real LLM/VLM rows + 319 Sarvam translations = 3,351 rows**) and deterministic dataset manifests (`data/manifests/*.jsonl`, **15 files**, ~14 MB total) are committed directly in this repository. Each inference record includes the public benchmark `query_id`, raw `draft_answer`, `sampled_answers`, `mean_logprob`, `verbalized_confidence`, `p_true`, `DeBERTa-v3-NLI` probabilities, token counts, and millisecond latencies.
+
+```powershell
+# 1) Audit SHA-256 checksums, JSONL schemas, and recompute ALL 10 summary suites live from cache
+python scripts/verify_reproducibility.py --full
+
+# 2) Regenerate every LaTeX table, 300-DPI figure, Wilcoxon test, and paper_summary.json
+python scripts/run_full_paper_report.py
+```
+
+### Real Public Benchmarks vs. Controlled Stress Extensions
+
+- **Untouched public benchmarks:** `SQuAD 2.0` (`rajpurkar/squad_v2`), `HotpotQA-Distractor` (`hotpotqa/hotpot_qa`), `VizWiz-VQA` (`lmms-lab/VizWiz-VQA`), and `ChartQA` (`HuggingFaceM4/ChartQA`).
+- **Controlled experimental extensions (standard stress-testing, clearly documented):**
+  - `0% / 20% / 50%` conflict injection (`data_prep/conflict_injector.py`) deterministically perturbs real HotpotQA passages and ChartQA captions to provide ground-truth conflict labels.
+  - `ChartQA-Unanswerable` pairs real ChartQA images with mismatched evidence to form verifiable unanswerable visual queries.
+  - `EN/HI/TA Parity Suite` translates real SQuAD 2.0 items into Hindi and Tamil via the live Sarvam `mayura:v1` API (and back-translates model answers strictly inside offline grading).
+- **Explicitly pending / partial items (never fabricated):** `outputs/paper/final_report/human_audit_150.csv` is `0/150` graded and marked `[PENDING]` in `paper/main.tex`; Groq `openai/gpt-oss-120b` is partial (`10/25` + `12` smoke due to the free-tier 100 RPD cap).
+
+---
+
 ## Repository Layout
 
 ```text
 TruthMeter/
 ├── configs/                 # Experiment & model configuration YAML files
 ├── truthmeter/              # Secret-safe .env loader, Pydantic v2 schemas, JSONL/Parquet cache, pipeline
+├── data/
+│   ├── cache/               # Committed raw JSONL inference logs (3,351 rows; .parquet ignored)
+│   └── manifests/           # Committed deterministic dataset manifests (15 JSONL files)
 ├── data_prep/               # Disjoint 3-way splits, conflict injection, Sarvam EN/HI/TA, dataset loaders
 ├── inference/               # Gemini, Groq (OpenAI-compat), prompt templates, VLM conflict probe
 ├── scoring/                 # DeBERTa-v3-NLI, R_suff, R_conf, R_unc, 2-stage cascade, 7 baselines
 ├── conformal/               # D_tune-only tuning, Mondrian CRC bound, diagnostic attribution
 ├── eval/                    # Hybrid grading + Cohen's κ, metrics, Wilcoxon/bootstrap, ablations, 300-DPI plots, LaTeX
 ├── notebooks/               # Colab T4 4-bit batch inference notebook (Llama-3.1-8B, Qwen2.5-VL-7B, DeBERTa-v3)
-├── scripts/                 # CLI runners for smoke tests, API sweeps, manifest export, paper report, slide PDF
+├── scripts/                 # CLI runners for verification, API sweeps, manifests, paper report, PDF & PPTX decks
 ├── slides/                  # ACM Winter School 2026 HTML slide deck & speaker notes
-├── paper/                   # Elsevier Q1 LaTeX manuscript (main.tex + references.bib)
+├── paper/                   # Elsevier Q1 LaTeX manuscript (main.tex + references.bib, 35 citations)
 ├── docs/                    # Standalone system architecture SVG
 ├── outputs/paper/           # Consolidated LaTeX tables, 300-DPI figures, summary JSON, 150-row audit CSV
-└── tests/                   # 27 pytest checks (split isolation, CRC bound, cascade, NLI/cache, exports)
+└── tests/                   # 28 pytest checks (split isolation, CRC bound, cascade, NLI/cache, exports)
 ```
 
 ---
@@ -203,7 +236,7 @@ pip install -e ".[dev]"
 Copy-Item .env.example .env
 ```
 
-### 2. Verify Core Guarantees (27 Unit Tests)
+### 2. Verify Core Guarantees (28 Unit Tests)
 
 ```powershell
 pytest -v
@@ -232,8 +265,9 @@ python scripts/run_full_paper_report.py
 # Compute Cohen's kappa after completing outputs/paper/final_report/human_audit_150.csv
 python scripts/compute_audit_kappa.py
 
-# Rebuild the 9-page ACM Winter School proposal slide PDF (headless Edge)
+# Rebuild the 10-page ACM Winter School proposal slide PDF (headless Edge) & 300-DPI PPTX
 python scripts/build_proposal_pdf.py
+python scripts/build_proposal_pptx.py
 ```
 
 ---
@@ -241,9 +275,5 @@ python scripts/build_proposal_pdf.py
 ## Scientific Integrity & Secret Hygiene
 
 - **Zero Calibration Leakage:** `w`, `γ`, and `[τ_low, τ_high]` are fit exclusively on `D_tune`; `λ̂_g(α)` is calibrated exclusively on `D_cal^(g)`; `D_test^(g)` is touched once for evaluation.
-- **Deterministic Caching:** Raw API/GPU generations, NLI probabilities, token counts, and latencies persist to local JSONL/Parquet (`data/cache/`, git-ignored) so offline re-grading, ablations, and plots cost zero additional compute.
-- **Strict Secret Hygiene:** `.env`, raw datasets, local caches, and checkpoints are excluded via [`.gitignore`](.gitignore). API keys are loaded solely through `truthmeter.env` / `os.environ` and are never logged, printed, or committed.
-
----
-
-
+- **Audited Deterministic Caching:** Raw API/GPU generations, NLI probabilities, token counts, and latencies persist to committed JSONL logs (`data/cache/*.jsonl`, SHA-256 verified via `scripts/verify_reproducibility.py`) alongside `data/manifests/*.jsonl` so reviewers can verify and regenerate every metric offline with zero additional compute.
+- **Strict Secret Hygiene:** `.env`, raw Hugging Face downloads (`data/raw/`), binary `.parquet` mirrors, checkpoints, and Office lock files are excluded via [`.gitignore`](.gitignore). API keys are loaded solely through `truthmeter.env` / `os.environ` and are never logged, printed, or committed.

@@ -186,10 +186,15 @@ def test_all_five_ablations_plots_and_latex(tmp_path):
 
     stress = run_conflict_injection_stress({0.0: recs0, 0.2: recs20, 0.5: recs50}, seeds=seeds, alpha=0.15)
     assert set(stress["by_rate"].keys()) == {"0%", "20%", "50%"}
+    assert "r_conf_detection_auroc" in stress["by_rate"]["20%"]
+    assert "raw_conflict_attribution_acc" in stress["by_rate"]["20%"]
+    assert "tm_vs_se_wilcoxon" in stress["by_rate"]["20%"]
 
     transfer = run_cross_domain_and_lingual_transfer(recs0, source_group="EN", seeds=seeds, alpha=0.15)
     assert transfer["groups"] == ["EN", "HI", "TA"]
     assert "parity_gap_wilcoxon" in transfer
+    assert "group_coverages" in transfer["naive_transfer"]
+    assert "group_coverages" in transfer["mondrian_crc"]
 
     pareto = run_cost_vs_aurc_pareto(recs0, seeds=seeds, m_grid=(1, 3, 5))
     assert len(pareto["points"]) == 18

@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\caption{Leave-one-axis-out decomposition across random seeds (mean $\pm$ std).}
+\label{tab:leave_one_axis}
+\begin{tabular}{lcccc}
+\toprule
+Active Axes & AURC $\downarrow$ & SelAcc@70 $\uparrow$ & ECE $\downarrow$ & Risk Viol. $\downarrow$ \\
+\midrule
+R\_suff & 0.2272 $\pm$ 0.0208 & 0.7619 $\pm$ 0.0119 & 0.2460 $\pm$ 0.1660 & 0.0017 $\pm$ 0.0037 \\
+R\_conf & 0.3227 $\pm$ 0.0266 & 0.7119 $\pm$ 0.0271 & 0.4720 $\pm$ 0.0563 & 0.0000 $\pm$ 0.0000 \\
+R\_unc & 0.2031 $\pm$ 0.0208 & 0.7524 $\pm$ 0.0271 & 0.1731 $\pm$ 0.0445 & 0.0000 $\pm$ 0.0000 \\
+R\_suff+R\_conf & 0.2517 $\pm$ 0.0712 & 0.7524 $\pm$ 0.0244 & 0.2637 $\pm$ 0.1494 & 0.0100 $\pm$ 0.0224 \\
+R\_suff+R\_unc & \textbf{0.1576 $\pm$ 0.0181} & 0.7786 $\pm$ 0.0287 & 0.2099 $\pm$ 0.1032 & 0.0017 $\pm$ 0.0037 \\
+R\_conf+R\_unc & 0.2035 $\pm$ 0.0296 & 0.7595 $\pm$ 0.0308 & 0.1620 $\pm$ 0.0317 & 0.0033 $\pm$ 0.0046 \\
+Full\_3Axis & 0.1576 $\pm$ 0.0181 & 0.7786 $\pm$ 0.0287 & 0.2099 $\pm$ 0.1032 & 0.0017 $\pm$ 0.0037 \\
+\bottomrule
+\end{tabular}
+\end{table}

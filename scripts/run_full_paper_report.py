@@ -72,9 +72,10 @@ def main() -> None:
         ("Llama-3.1-8B / EN-HI-TA (300)", "llama31_8b_parity_en_hi_ta.jsonl"),
         ("Qwen2.5-VL-7B / ChartQA-0% (200)", "qwen25_vl_7b_chartqa200_conflict0.jsonl"),
         ("Qwen2.5-VL-7B / ChartQA-50% (200)", "qwen25_vl_7b_chartqa200_conflict50.jsonl"),
-        ("Qwen2.5-VL-7B / VizWiz (50)", "qwen25_vl_7b_vizwiz_clean.jsonl"),
+        ("Qwen2.5-VL-7B / VizWiz (300)", "qwen25_vl_7b_vizwiz_300.jsonl"),
         ("Gemini-3.5-FL / SQuAD 2.0 (25)", "smoke_squad2_gemini.jsonl"),
         ("Gemini-3.5-FL / VizWiz (25)", "smoke_vizwiz_gemini.jsonl"),
+        ("Gemini-3.5-FL / EN-HI-TA (60)", "gemini_parity_en_hi_ta_60.jsonl"),
     ]
 
     summary: dict = {"suites": {}, "ablations": {}}
@@ -159,7 +160,12 @@ def main() -> None:
         cq_by_rate = {rate: _load_jsonl(path) for rate, path in cq_files.items()}
         cq_stress = run_conflict_injection_stress(cq_by_rate, alpha=0.10)
         summary["ablations"]["chartqa200_conflict_stress"] = cq_stress
-        export_conflict_stress_tex(cq_stress, tab_dir / "chartqa200_conflict_stress.tex")
+        export_conflict_stress_tex(
+            cq_stress,
+            tab_dir / "chartqa200_conflict_stress.tex",
+            caption=r"Cross-modal ChartQA-200 conflict-injection stress test AURC $\downarrow$ across 5 seeds ($\alpha=0.10$).",
+            label="tab:chartqa200_conflict_stress",
+        )
         plot_conflict_stress_bars(cq_stress, fig_dir / "chartqa200_conflict_stress_bars")
 
     # Auto-run Cross-Lingual Parity Ablation 3 if EN/HI/TA parity file is present

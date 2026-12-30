@@ -890,7 +890,7 @@
               <div class="card-label" style="margin-bottom: 3pt;">LIVE REPOSITORY</div>
               <div class="card-text sm" style="font-size: 8.8pt; line-height: 1.32;">
                 <strong style="font-family: Consolas, monospace;">github.com/shoyo44/<br>TruthMeter</strong><br>
-                <span style="font-size: 7.8pt; color: #007F83;">27/27 tests · Colab T4 · 300-DPI</span>
+                <span style="font-size: 7.8pt; color: #007F83;">28/28 tests · Colab T4 · 300-DPI</span>
               </div>
               <div class="qr-box">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 31" width="58" height="58"
@@ -1411,8 +1411,8 @@
                 class="code">gemini-3.5-flash-lite</span>, Groq <span class="code">openai/gpt-oss-120b</span>, Colab T4
               <span class="code">Llama-3.1-8B-Instruct</span> &amp; <span class="code">Qwen2.5-VL-7B-Instruct</span>,
               Sarvam <span class="code">mayura:v1</span>).<br>
-              <strong>Prototype status:</strong> Full pipeline verified (<strong>27/27 unit tests passing</strong>);
-              <strong>850+ real cached queries</strong> evaluated across all 4+1 benchmarks (see Slide 9).
+              <strong>Prototype status:</strong> Full pipeline verified (<strong>28/28 unit tests passing</strong>);
+              <strong>2,500+ real cached queries</strong> evaluated across all 4+1 benchmarks (see Slide 9).
             </div>
           </div>
         </div>
@@ -1625,8 +1625,7 @@
               <div class="card-label" style="margin: 0;">3. EVALUATION</div>
               <span class="status-pill status-prog">In Progress</span>
             </div>
-            <div class="card-text sm" style="margin-top: 6pt;">850+ cached queries done; scaling to n=300 &amp; 150-row
-              Cohen's κ audit.</div>
+            <div class="card-text sm" style="margin-top: 6pt;">2,500+ cached queries (all 4+1 open suites + Gemini-60); 150-row Cohen's κ audit.</div>
           </div>
           <div class="ms-card" style="border-top-color: #64748B; min-height: 98pt;">
             <div class="ms-head">
@@ -1685,22 +1684,21 @@
     <div class="slide-inner">
       <div class="eyebrow">ACM WINTER SCHOOL 2026 / PRELIMINARY RESULTS</div>
       <div class="slide-title">Preliminary empirical validation</div>
-      <div class="slide-subtitle" style="margin-bottom: 8pt;">Verified 5-seed results across Llama-3.1-8B &amp;
-        Qwen2.5-VL-7B (Colab T4) + Gemini/Groq APIs.</div>
+      <div class="slide-subtitle" style="margin-bottom: 8pt;">Verified 5-seed results across all 4+1 open suites (Llama-3.1-8B, Qwen2.5-VL-7B, VizWiz-300) + Gemini-60.</div>
 
       <div class="content" style="gap: 8pt; margin-bottom: 0; overflow: hidden;">
         <div class="kpi-strip">
           <div class="kpi-pill">
-            <div class="kpi-num">2,000+</div>
-            <div class="kpi-label">Real cached queries across 4+1 suites</div>
+            <div class="kpi-num">2,500+</div>
+            <div class="kpi-label">Real cached queries (10 complete suites)</div>
+          </div>
+          <div class="kpi-pill">
+            <div class="kpi-num">0.158</div>
+            <div class="kpi-label">Best AURC (HotpotQA-300, −22% vs SE)</div>
           </div>
           <div class="kpi-pill">
             <div class="kpi-num">0.000</div>
-            <div class="kpi-label">Risk violation (ChartQA-20% &amp; Gemini)</div>
-          </div>
-          <div class="kpi-pill">
-            <div class="kpi-num">58.6%</div>
-            <div class="kpi-label">Max Stage-2 token savings (Pareto)</div>
+            <div class="kpi-label">Risk violation (Gemini-60 &amp; ChartQA-20%)</div>
           </div>
           <div class="kpi-pill">
             <div class="kpi-num">28 / 28</div>
@@ -1716,7 +1714,7 @@
                 alt="HotpotQA-300 Conflict Stress Test Bars">
             </div>
             <div class="fig-caption">
-              Beats every baseline at <strong>0% (0.158)</strong>, <strong>20% (0.185)</strong> &amp; <strong>50% (0.169)</strong>; Risk Viol. <strong>≤ 0.025</strong>.
+              Beats every baseline at <strong>0% (0.158)</strong>, <strong>20% (0.185)</strong> &amp; <strong>50% (0.169)</strong>; <strong>R_conf AUROC 0.766</strong>.
             </div>
           </div>
 
@@ -1727,31 +1725,29 @@
                 alt="ChartQA-200 Cross-Modal Conflict Stress Test">
             </div>
             <div class="fig-caption">
-              Improves as conflict grows (<strong>0.688→0.673</strong>); wins <strong>50%</strong> conflict (<strong>44.9%</strong> attr. acc.).
+              Improves with conflict (<strong>0.688→0.673</strong>); wins <strong>50%</strong> (<strong>R_conf AUROC 0.927</strong>, 44.9% attr.).
             </div>
           </div>
 
           <div class="fig-card">
-            <div class="card-label">C. COST-VS-AURC PARETO FRONTIER (EN/HI/TA, N=300)</div>
+            <div class="card-label">C. COST-VS-AURC PARETO (SQUAD 2.0-300, LLAMA-3.1-8B)</div>
             <div class="fig-img-wrap">
-              <img class="fig-img" src="../outputs/paper/colab_llama31_parity/figures/cost_aurc_pareto.png"
-                alt="Cost vs AURC Pareto Frontier">
+              <img class="fig-img" src="../outputs/paper/colab_llama31_squad2_300/figures/cost_aurc_pareto.png"
+                alt="SQuAD 2.0-300 Cost vs AURC Pareto Frontier">
             </div>
             <div class="fig-caption">
-              Cascade trades sampling cost (<strong>1×→6×</strong>) for AURC, cutting Stage-2 token cost by
-              <strong>58.6%</strong>.
+              Cuts AURC (<strong>0.526→0.414</strong>, beating every single axis); Gemini-60: <strong>0.318 AURC</strong>, <strong>79.7%</strong> saved.
             </div>
           </div>
 
           <div class="fig-card">
-            <div class="card-label">D. RELIABILITY &amp; FINITE-SAMPLE CRC CONVERGENCE (N=300)</div>
+            <div class="card-label">D. EN/HI/TA MONDRIAN RISK &amp; COVERAGE PARITY (LLAMA-3.1-8B)</div>
             <div class="fig-img-wrap">
-              <img class="fig-img" src="../outputs/paper/colab_llama31_parity/figures/cal_size_and_reliability.png"
-                alt="Reliability and CRC Convergence">
+              <img class="fig-img" src="../outputs/paper/final_report/figures/cross_lingual_parity.png"
+                alt="EN/HI/TA Mondrian Risk and Coverage Parity">
             </div>
             <div class="fig-caption">
-              Calibrated confidence (<strong>ECE = 0.151</strong>); test risk strictly <strong>≤ α = 0.10</strong> for
-              <span class="code">|D_cal| = 10→100</span>.
+              Mondrian CRC recovers <strong>4.2× HI (7→30%)</strong> &amp; <strong>3.6× TA (7→24%)</strong> coverage vs. naive EN transfer (<strong>ECE 0.151</strong>).
             </div>
           </div>
         </div>

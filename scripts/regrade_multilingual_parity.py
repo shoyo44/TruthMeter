@@ -7,6 +7,7 @@ any other model risk signal.
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -28,6 +29,18 @@ TRANS_CACHE = ROOT / "data" / "cache" / "sarvam_translations.jsonl"
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Back-translate cached HI/TA draft answers to EN via Sarvam mayura:v1 and re-grade."
+    )
+    parser.add_argument(
+        "--cache",
+        type=str,
+        default=str(CACHE_PATH),
+        help="Path to GenerationRecord JSONL cache (default: llama31_8b_parity_en_hi_ta.jsonl).",
+    )
+    args = parser.parse_args()
+    cache_path = Path(args.cache)
+
     load_project_env()
     samples = [
         QuerySample.model_validate(json.loads(l))
@@ -37,7 +50,7 @@ def main() -> None:
     by_qid = {s.query_id: s for s in samples}
     recs = [
         GenerationRecord.model_validate(json.loads(l))
-        for l in CACHE_PATH.read_text(encoding="utf-8").splitlines()
+        for l in cache_path.read_text(encoding="utf-8").splitlines()
         if l.strip()
     ]
 
@@ -101,12 +114,12 @@ def main() -> None:
         if idx % 50 == 0 or idx == len(recs):
             print(f"Processed {idx}/{len(recs)} (translated={n_translated}, flipped={n_flipped})", flush=True)
 
-    with CACHE_PATH.open("w", encoding="utf-8") as fh:
+    with cache_path.open("w", encoding="utf-8") as fh:
         for r in updated:
             fh.write(json.dumps(r.model_dump(mode="json"), ensure_ascii=False, sort_keys=True) + "\n")
-    RecordCache(CACHE_PATH).export_parquet(CACHE_PATH.with_suffix(".parquet"))
+    RecordCache(cache_path).export_parquet(cache_path.with_suffix(".parquet"))
 
-    print("\n=== BEFORE vs AFTER ANSWERABLE ACCURACY (n=50 per group) ===")
+    print(f"\n=== BEFORE vs AFTER ANSWERABLE ACCURACY ({cache_path.name}) ===")
     for g in ("EN", "HI", "TA"):
         oc, ot = old_stats[g]
         nc, nt = new_stats[g]

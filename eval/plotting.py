@@ -158,13 +158,99 @@ def plot_cross_lingual_parity(
     out_path: str | Path,
     title: str = "Cross-Lingual Calibration Parity: Naive Transfer vs. Mondrian CRC",
 ) -> tuple[Path, Path]:
-    """Side-by-side selective risk by language group with target alpha reference line."""
+    """Side-by-side selective risk (and coverage, when present) by language stratum."""
     plt = _setup_style()
     groups = list(transfer_result["groups"])
     naive = transfer_result["naive_transfer"]["group_risks"]
     mond = transfer_result["mondrian_crc"]["group_risks"]
+    naive_cov = transfer_result["naive_transfer"].get("group_coverages")
+    mond_cov = transfer_result["mondrian_crc"].get("group_coverages")
     x = np.arange(len(groups))
     w = 0.34
+
+    if naive_cov and mond_cov:
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.8, 3.9))
+        ax1.bar(
+            x - w / 2,
+            [naive[g]["mean"] for g in groups],
+            width=w,
+            yerr=[naive[g]["std"] for g in groups],
+            capsize=3,
+            label=f"Naive ({transfer_result['source_group']} threshold)",
+            color=PALETTE["crimson"],
+            alpha=0.88,
+        )
+        ax1.bar(
+            x + w / 2,
+            [mond[g]["mean"] for g in groups],
+            width=w,
+            yerr=[mond[g]["std"] for g in groups],
+            capsize=3,
+            label="Mondrian CRC (Ours)",
+            color=PALETTE["teal"],
+            alpha=0.95,
+        )
+        ax1.axhline(alpha, color=PALETTE["navy"], linestyle="--", linewidth=1.4, label=f"Target α = {alpha:.2f}")
+        ax1.set_xticks(x)
+        ax1.set_xticklabels(groups)
+        ax1.set_xlabel("Language Stratum")
+        ax1.set_ylabel("Test Selective Risk")
+        ax1.set_title("(a) Test Selective Risk (vs. α)")
+        ax1.legend(loc="best", fontsize=8.0)
+
+        n_means = [naive_cov[g]["mean"] * 100.0 for g in groups]
+        m_means = [mond_cov[g]["mean"] * 100.0 for g in groups]
+        b1 = ax2.bar(
+            x - w / 2,
+            n_means,
+            width=w,
+            yerr=[naive_cov[g]["std"] * 100.0 for g in groups],
+            capsize=3,
+            label=f"Naive ({transfer_result['source_group']} threshold)",
+            color=PALETTE["crimson"],
+            alpha=0.88,
+        )
+        b2 = ax2.bar(
+            x + w / 2,
+            m_means,
+            width=w,
+            yerr=[mond_cov[g]["std"] * 100.0 for g in groups],
+            capsize=3,
+            label="Mondrian CRC (Ours)",
+            color=PALETTE["teal"],
+            alpha=0.95,
+        )
+        max_h = max(
+            max(m + naive_cov[g]["std"] * 100.0 for m, g in zip(n_means, groups)),
+            max(m + mond_cov[g]["std"] * 100.0 for m, g in zip(m_means, groups)),
+        )
+        ax2.set_ylim(0, max(35.0, max_h * 1.24))
+        for bars, stds in (
+            (b1, [naive_cov[g]["std"] * 100.0 for g in groups]),
+            (b2, [mond_cov[g]["std"] * 100.0 for g in groups]),
+        ):
+            for bar, sd in zip(bars, stds):
+                h = bar.get_height()
+                ax2.text(
+                    bar.get_x() + bar.get_width() / 2.0,
+                    h + sd + 1.2,
+                    f"{h:.1f}%",
+                    ha="center",
+                    va="bottom",
+                    fontsize=7.6,
+                    fontweight="bold",
+                    color=PALETTE["navy"],
+                )
+        ax2.set_xticks(x)
+        ax2.set_xticklabels(groups)
+        ax2.set_xlabel("Language Stratum")
+        ax2.set_ylabel("Test Selective Coverage (%)")
+        ax2.set_title("(b) Test Selective Coverage (Higher is Better)")
+        ax2.legend(loc="best", fontsize=8.0)
+
+        fig.suptitle(title, fontsize=11.5, fontweight="bold", color=PALETTE["navy"], y=1.01)
+        fig.tight_layout()
+        return _save_both(fig, plt, out_path)
 
     fig, ax = plt.subplots(figsize=(6.2, 4.0))
     ax.bar(

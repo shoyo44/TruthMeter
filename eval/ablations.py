@@ -6,6 +6,7 @@ from collections import defaultdict
 from typing import Any, Mapping, Sequence, Tuple
 
 import numpy as np
+from sklearn.metrics import roc_auc_score
 
 from conformal.attribution import attribute_abstention
 from conformal.mondrian_crc import MondrianCRC, calibrate_crc_threshold
@@ -269,6 +270,8 @@ def run_conflict_injection_stress(
             "single_axis_suff": [],
         }
         conflict_attr_accs: list[float] = []
+        raw_conflict_attr_accs: list[float] = []
+        r_conf_aurocs: list[float] = []
         risk_violations: list[float] = []
 
         for seed in seeds:
@@ -314,8 +317,16 @@ def run_conflict_injection_stress(
             )
             risk_violations.append(empirical_risk_violation(ab, e_err, alpha))
 
+            y_inj = np.asarray(
+                [1 if rec.metadata.get("conflict_injected") else 0 for rec in test_r],
+                dtype=np.int64,
+            )
+            if len(np.unique(y_inj)) == 2:
+                r_conf_aurocs.append(float(roc_auc_score(y_inj, e_rc)))
+
             # Diagnostic attribution accuracy on conflict-injected test items that were abstained
             inj_hits = 0
+            raw_inj_hits = 0
             inj_total = 0
             for idx, rec in enumerate(test_r):
                 if rec.metadata.get("conflict_injected") and ab[idx]:
@@ -329,15 +340,32 @@ def run_conflict_injection_stress(
                     )
                     if cause == "Conflicting Evidence":
                         inj_hits += 1
+                    raw_cause = attribute_abstention(
+                        float(e_rs[tuned.gamma][idx]),
+                        float(e_rc[idx]),
+                        float(e_ru[idx]),
+                        (1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0),
+                        escalated=True,
+                    )
+                    if raw_cause == "Conflicting Evidence":
+                        raw_inj_hits += 1
             if inj_total > 0:
                 conflict_attr_accs.append(inj_hits / float(inj_total))
+                raw_conflict_attr_accs.append(raw_inj_hits / float(inj_total))
 
         results[f"{int(round(rate * 100))}%"] = {
             "rate": float(rate),
             "aurc": {m: aggregate_seeds(vals) for m, vals in method_aurcs.items()},
             "risk_violation": aggregate_seeds(risk_violations),
+            "r_conf_detection_auroc": aggregate_seeds(r_conf_aurocs) if r_conf_aurocs else None,
             "conflict_attribution_acc": (
                 aggregate_seeds(conflict_attr_accs) if conflict_attr_accs else None
+            ),
+            "raw_conflict_attribution_acc": (
+                aggregate_seeds(raw_conflict_attr_accs) if raw_conflict_attr_accs else None
+            ),
+            "tm_vs_se_wilcoxon": wilcoxon_signed_rank_test(
+                method_aurcs["truthmeter_mm"], method_aurcs["semantic_entropy"]
             ),
         }
 
@@ -358,6 +386,8 @@ def run_cross_domain_and_lingual_transfer(
 
     naive_risks: dict[str, list[float]] = {g: [] for g in groups}
     mond_risks: dict[str, list[float]] = {g: [] for g in groups}
+    naive_covs: dict[str, list[float]] = {g: [] for g in groups}
+    mond_covs: dict[str, list[float]] = {g: [] for g in groups}
     naive_viols: dict[str, list[float]] = {g: [] for g in groups}
     mond_viols: dict[str, list[float]] = {g: [] for g in groups}
     naive_gaps: list[float] = []
@@ -397,6 +427,8 @@ def run_cross_domain_and_lingual_transfer(
             mr = empirical_selective_risk(ab_mond, e_err[g_mask])
             naive_risks[g].append(nr)
             mond_risks[g].append(mr)
+            naive_covs[g].append(float(np.mean(~ab_naive)))
+            mond_covs[g].append(float(np.mean(~ab_mond)))
             naive_viols[g].append(max(0.0, nr - alpha))
             mond_viols[g].append(max(0.0, mr - alpha))
             seed_naive_g[g] = nr
@@ -412,11 +444,13 @@ def run_cross_domain_and_lingual_transfer(
         "seeds": list(seeds),
         "naive_transfer": {
             "group_risks": {g: aggregate_seeds(v) for g, v in naive_risks.items() if v},
+            "group_coverages": {g: aggregate_seeds(v) for g, v in naive_covs.items() if v},
             "group_violations": {g: aggregate_seeds(v) for g, v in naive_viols.items() if v},
             "parity_gap": aggregate_seeds(naive_gaps),
         },
         "mondrian_crc": {
             "group_risks": {g: aggregate_seeds(v) for g, v in mond_risks.items() if v},
+            "group_coverages": {g: aggregate_seeds(v) for g, v in mond_covs.items() if v},
             "group_violations": {g: aggregate_seeds(v) for g, v in mond_viols.items() if v},
             "parity_gap": aggregate_seeds(mond_gaps),
         },

@@ -9,8 +9,10 @@ secrets/
 
 # Data, Caches & Checkpoints
 data/raw/
-data/cache/
-data/manifests/
+data/cache/*
+!data/cache/*.jsonl
+data/manifests/*
+!data/manifests/*.jsonl
 data/processed/
 checkpoints/
 outputs/runs/
@@ -46,3 +48,6 @@ venv/
 *.fls
 *.fdb_latexmk
 *.synctex.gz
+
+# Office / Temp Lock Files
+~$*
