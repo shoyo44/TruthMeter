@@ -246,14 +246,4 @@ python scripts/build_proposal_pdf.py
 
 ---
 
-## Citation
 
-```bibtex
-@misc{truthmeter_mm_2026,
-  title  = {TruthMeter-MM: Black-Box Multimodal and Cross-Lingual Conformal Abstention with Visual--Textual Conflict Attribution},
-  author = {TruthMeter-MM Team (ACM Winter School 2026, Project No. 8)},
-  year   = {2026},
-  howpublished = {\url{https://github.com/shoyo44/TruthMeter}},
-  note   = {IIIT Allahabad, ACM Winter School 2026}
-}
-```
