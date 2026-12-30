@@ -3,7 +3,7 @@
 **Black-Box, Training-Free Multimodal & Cross-Lingual Conformal Abstention with Visual–Textual Conflict Attribution**
 
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](pyproject.toml)
-[![Tests](https://img.shields.io/badge/Tests-27%2F27%20passing-007F83?logo=pytest&logoColor=white)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-28%2F28%20passing-007F83?logo=pytest&logoColor=white)](tests/)
 [![Backbones](https://img.shields.io/badge/Backbones-4%20(Open%20%2B%20API)-16324A)](#supported-backbones)
 [![Benchmarks](https://img.shields.io/badge/Benchmarks-4%20%2B%201-007F83)](#benchmarks--datasets)
 [![Languages](https://img.shields.io/badge/Languages-EN%20%C2%B7%20HI%20%C2%B7%20TA-B45309)](#cross-lingual-parity)
@@ -102,49 +102,60 @@ Let $q$ be a query in stratum $g \in \{\text{EN}, \text{HI}, \text{TA}\}$ with r
 
 All results below are computed from real, deterministically cached generations across **5 random seeds** (`42, 101, 202, 303, 404`) at target risk $\alpha = 0.10$ and exported directly from [`outputs/paper/final_report/paper_summary.json`](outputs/paper/final_report/paper_summary.json).
 
-### Cross-Backbone & Cross-Dataset Performance (850+ Cached Queries)
+### Cross-Backbone & Cross-Dataset Performance (2,000+ Cached Queries)
 
 | Backbone / Benchmark | `n` | TruthMeter-MM AURC ↓ | `R_unc` Alone AURC ↓ | `R_suff` Alone AURC ↓ | SelAcc @ 70% ↑ | ECE ↓ | Risk Viol. ↓ |
 | :--- | ---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Llama-3.1-8B** / SQuAD 2.0 | 50 | `0.4929 ± 0.0820` | `0.4577` | `0.4543` | `0.4923` | `0.3435` | `0.0874` |
-| **Llama-3.1-8B** / HotpotQA-0% | 100 | **`0.2729 ± 0.0615`** | `0.2874` | `0.2875` | **`0.7111`** | `0.2376` | `0.0677` |
-| **Llama-3.1-8B** / HotpotQA-50% | 100 | `0.3645 ± 0.0820` | `0.3127` | `0.3198` | `0.6357` | `0.2657` | `0.0350` |
-| **Llama-3.1-8B** / EN–HI–TA Parity | 300 | **`0.4683 ± 0.0613`** | `0.4884` | `0.5089` | `0.4762` | **`0.1512`** | **`0.0083`** |
+| **Llama-3.1-8B** / SQuAD 2.0 | 300 | **`0.4139 ± 0.0244`** | `0.4364` | `0.5009` | `0.5595` | `0.1272` | `0.0267` |
+| **Llama-3.1-8B** / HotpotQA-0% | 300 | **`0.1576 ± 0.0181`** | `0.2031` | `0.2272` | `0.7786` | `0.2099` | **`0.0017`** |
+| **Llama-3.1-8B** / HotpotQA-50% | 300 | **`0.1686 ± 0.0263`** | `0.1968` | `0.2539` | **`0.7905`** | **`0.1193`** | `0.0250` |
+| **Llama-3.1-8B** / EN–HI–TA Parity | 300 | **`0.4683 ± 0.0613`** | `0.4884` | `0.5089` | `0.4762` | `0.1512` | **`0.0083`** |
+| **Qwen2.5-VL-7B** / ChartQA-0% | 200 | `0.6879 ± 0.0358` | `0.6808` | `0.7837` | `0.2964` | `0.2708` | `0.0175` |
+| **Qwen2.5-VL-7B** / ChartQA-50% | 200 | **`0.6732 ± 0.0312`** | `0.6991` | `0.7834` | `0.2909` | `0.3153` | `0.0159` |
 | **Qwen2.5-VL-7B** / VizWiz-VQA | 50 | `0.5724 ± 0.1062` | `0.4859` | `0.6470` | `0.4154` | `0.2257` | `0.0232` |
-| **Qwen2.5-VL-7B** / ChartQA-Unans. | 100 | `0.4542 ± 0.0290` | `0.4384` | `0.6162` | `0.4786` | `0.2288` | **`0.0000`** |
 | **Gemini-3.5-FL** / SQuAD 2.0 | 25 | `0.4113 ± 0.1368` | `0.5178` | `0.3808` | `0.5429` | `0.3551` | **`0.0000`** |
 | **Gemini-3.5-FL** / VizWiz-VQA | 25 | **`0.6213 ± 0.1271`** | `0.6253` | `0.7474` | `0.4000` | `0.2712` | `0.0711` |
 
-> *Honesty note:* Groq `openai/gpt-oss-120b` is verified on a partial 12-item SQuAD 2.0 smoke cache due to its free-tier 100 RPD cap; full cross-backbone tables are generated strictly from complete cached suites. On EN–HI–TA, native Hindi/Tamil answers were back-translated via Sarvam `mayura:v1` before grading (raw risk signals untouched) to eliminate script-mismatch false negatives.
+> *Honesty note:* Groq `openai/gpt-oss-120b` is verified on partial SQuAD 2.0 smoke caches (`12` + `7` items) due to its free-tier 100 RPD cap; full cross-backbone tables are generated strictly from complete cached suites. On EN–HI–TA, native Hindi/Tamil answers were back-translated via Sarvam `mayura:v1` before grading (raw risk signals untouched) to eliminate script-mismatch false negatives.
 
-### Conflict-Injection Stress Test (HotpotQA, `Llama-3.1-8B`, 5 Seeds, `α = 0.10`)
+### Text & Cross-Modal Conflict-Injection Stress Tests (5 Seeds, `α = 0.10`)
+
+#### A. Stealth-Tag HotpotQA-300 (`Llama-3.1-8B-Instruct`)
 
 | Conflict Rate | TruthMeter-MM (Ours) | Semantic Entropy | Verbalized Conf. | P(True) | Single-Axis `R_suff` | Risk Viol. |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **0%** | **`0.2729 ± 0.0615`** | `0.2874 ± 0.0651` | `0.3210 ± 0.0297` | `0.2941 ± 0.0199` | `0.3362 ± 0.1233` | `0.0677` |
-| **20%** | **`0.2315 ± 0.0335`** | `0.2408 ± 0.0228` | `0.3140 ± 0.0164` | `0.2960 ± 0.0261` | `0.3926 ± 0.0701` | **`0.0050`** |
-| **50%** | `0.3645 ± 0.0820` | **`0.3127 ± 0.0331`** | `0.3414 ± 0.0117` | `0.3476 ± 0.0146` | `0.3886 ± 0.0744` | `0.0350` |
+| **0%** | **`0.1576 ± 0.0181`** | `0.2031 ± 0.0208` | `0.2428 ± 0.0089` | `0.2499 ± 0.0176` | `0.2151 ± 0.0198` | **`0.0017`** |
+| **20%** | **`0.1853 ± 0.0224`** | `0.1981 ± 0.0088` | `0.2372 ± 0.0088` | `0.2380 ± 0.0143` | `0.2453 ± 0.0329` | **`0.0100`** |
+| **50%** | **`0.1686 ± 0.0263`** | `0.1968 ± 0.0332` | `0.2482 ± 0.0105` | `0.2430 ± 0.0176` | `0.2389 ± 0.0181` | `0.0250` |
+
+#### B. Cross-Modal ChartQA-200 (`Qwen2.5-VL-7B-Instruct`, Perturbed Chart Captions)
+
+| Conflict Rate | TruthMeter-MM (Ours) | Semantic Entropy | Verbalized Conf. | P(True) | Single-Axis `R_suff` | Risk Viol. | Conflict Attr. Acc. |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **0%** | `0.6879 ± 0.0358` | **`0.6808 ± 0.0156`** | `0.6944 ± 0.0192` | `0.7089 ± 0.0276` | `0.8096 ± 0.0360` | `0.0175` | — |
+| **20%** | `0.6834 ± 0.0376` | **`0.6786 ± 0.0084`** | `0.7074 ± 0.0450` | `0.7184 ± 0.0188` | `0.8177 ± 0.0162` | **`0.0000`** | `16.2%` |
+| **50%** | **`0.6732 ± 0.0312`** | `0.6991 ± 0.0200` | `0.7426 ± 0.0288` | `0.7452 ± 0.0252` | `0.8179 ± 0.0303` | **`0.0159`** | **`44.9%`** |
 
 ### Key 300-DPI Figures
 
 <table>
   <tr>
     <td width="50%" align="center">
-      <b>A. Conflict-Injection Stress Test (0/20/50%)</b><br/>
-      <img src="outputs/paper/final_report/figures/conflict_stress_bars.png" alt="Conflict Stress Test Bars" width="100%"/>
-      <br/><sub>Lowest AURC at 0% (<b>0.273</b>) and 20% (<b>0.232</b>) conflict vs. baselines.</sub>
+      <b>A. Text Conflict Stress (HotpotQA-300, Llama-3.1-8B)</b><br/>
+      <img src="outputs/paper/final_report/figures/conflict_stress_bars.png" alt="HotpotQA-300 Conflict Stress Test Bars" width="100%"/>
+      <br/><sub>Beats every baseline across <b>0% (0.158)</b>, <b>20% (0.185)</b>, and <b>50% (0.169)</b> conflict.</sub>
     </td>
     <td width="50%" align="center">
-      <b>B. Cost-vs-AURC Pareto Frontier (EN/HI/TA, n=300)</b><br/>
-      <img src="outputs/paper/colab_llama31_parity/figures/cost_aurc_pareto.png" alt="Cost vs AURC Pareto Frontier" width="100%"/>
-      <br/><sub>Cascade cuts Stage-2 sampling cost by up to <b>58.6%</b> along the frontier.</sub>
+      <b>B. Cross-Modal Chart Conflict (ChartQA-200, Qwen2.5-VL)</b><br/>
+      <img src="outputs/paper/final_report/figures/chartqa200_conflict_stress_bars.png" alt="ChartQA-200 Cross-Modal Conflict Stress" width="100%"/>
+      <br/><sub>Improves as conflict rises (<b>0.688→0.673</b>); wins <b>50%</b> conflict (<b>44.9%</b> attr. acc.).</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
-      <b>C. Cross-Lingual Calibration Parity (EN/HI/TA)</b><br/>
-      <img src="outputs/paper/final_report/figures/cross_lingual_parity.png" alt="Cross-Lingual Calibration Parity" width="100%"/>
-      <br/><sub>Mondrian CRC aligns EN/HI/TA test risk near <b>α = 0.10</b>.</sub>
+      <b>C. Cost-vs-AURC Pareto Frontier (EN/HI/TA, n=300)</b><br/>
+      <img src="outputs/paper/colab_llama31_parity/figures/cost_aurc_pareto.png" alt="Cost vs AURC Pareto Frontier" width="100%"/>
+      <br/><sub>Cascade cuts Stage-2 sampling cost by up to <b>58.6%</b> along the frontier.</sub>
     </td>
     <td width="50%" align="center">
       <b>D. Reliability &amp; Finite-Sample CRC Convergence</b><br/>

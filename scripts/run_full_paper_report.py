@@ -66,14 +66,15 @@ def main() -> None:
     tab_dir.mkdir(parents=True, exist_ok=True)
 
     suites = [
-        ("Llama-3.1-8B / SQuAD 2.0", "llama31_8b_ungated_squad2_clean.jsonl"),
-        ("Qwen2.5-VL-7B / VizWiz", "qwen25_vl_7b_vizwiz_clean.jsonl"),
+        ("Llama-3.1-8B / SQuAD 2.0 (300)", "llama31_8b_squad2_300.jsonl"),
+        ("Llama-3.1-8B / HotpotQA-0% (300)", "llama31_8b_hotpot300_conflict0.jsonl"),
+        ("Llama-3.1-8B / HotpotQA-50% (300)", "llama31_8b_hotpot300_conflict50.jsonl"),
         ("Llama-3.1-8B / EN-HI-TA (300)", "llama31_8b_parity_en_hi_ta.jsonl"),
-        ("Gemini-3.5-FL / SQuAD 2.0", "smoke_squad2_gemini.jsonl"),
-        ("Gemini-3.5-FL / VizWiz", "smoke_vizwiz_gemini.jsonl"),
-        ("Qwen2.5-VL-7B / ChartQA", "qwen25_vl_7b_chartqa_clean.jsonl"),
-        ("Llama-3.1-8B / HotpotQA-0%", "llama31_8b_hotpot_conflict0.jsonl"),
-        ("Llama-3.1-8B / HotpotQA-50%", "llama31_8b_hotpot_conflict50.jsonl"),
+        ("Qwen2.5-VL-7B / ChartQA-0% (200)", "qwen25_vl_7b_chartqa200_conflict0.jsonl"),
+        ("Qwen2.5-VL-7B / ChartQA-50% (200)", "qwen25_vl_7b_chartqa200_conflict50.jsonl"),
+        ("Qwen2.5-VL-7B / VizWiz (50)", "qwen25_vl_7b_vizwiz_clean.jsonl"),
+        ("Gemini-3.5-FL / SQuAD 2.0 (25)", "smoke_squad2_gemini.jsonl"),
+        ("Gemini-3.5-FL / VizWiz (25)", "smoke_vizwiz_gemini.jsonl"),
     ]
 
     summary: dict = {"suites": {}, "ablations": {}}
@@ -129,18 +130,37 @@ def main() -> None:
             label="tab:cross_backbone",
         )
 
-    # Auto-run Conflict Stress Ablation 2 if all 3 HotpotQA files are present
+    # Auto-run Conflict Stress Ablation 2 (prefer scaled HotpotQA-300, fallback to 100)
     hp_files = {
-        0.0: CACHE_DIR / "llama31_8b_hotpot_conflict0.jsonl",
-        0.2: CACHE_DIR / "llama31_8b_hotpot_conflict20.jsonl",
-        0.5: CACHE_DIR / "llama31_8b_hotpot_conflict50.jsonl",
+        0.0: CACHE_DIR / "llama31_8b_hotpot300_conflict0.jsonl",
+        0.2: CACHE_DIR / "llama31_8b_hotpot300_conflict20.jsonl",
+        0.5: CACHE_DIR / "llama31_8b_hotpot300_conflict50.jsonl",
     }
+    if not all(p.exists() for p in hp_files.values()):
+        hp_files = {
+            0.0: CACHE_DIR / "llama31_8b_hotpot_conflict0.jsonl",
+            0.2: CACHE_DIR / "llama31_8b_hotpot_conflict20.jsonl",
+            0.5: CACHE_DIR / "llama31_8b_hotpot_conflict50.jsonl",
+        }
     if all(p.exists() for p in hp_files.values()):
         by_rate = {rate: _load_jsonl(path) for rate, path in hp_files.items()}
         stress = run_conflict_injection_stress(by_rate, alpha=0.10)
         summary["ablations"]["conflict_stress"] = stress
         export_conflict_stress_tex(stress, tab_dir / "conflict_stress.tex")
         plot_conflict_stress_bars(stress, fig_dir / "conflict_stress_bars")
+
+    # Auto-run Cross-Modal ChartQA-200 Conflict Stress Ablation if present
+    cq_files = {
+        0.0: CACHE_DIR / "qwen25_vl_7b_chartqa200_conflict0.jsonl",
+        0.2: CACHE_DIR / "qwen25_vl_7b_chartqa200_conflict20.jsonl",
+        0.5: CACHE_DIR / "qwen25_vl_7b_chartqa200_conflict50.jsonl",
+    }
+    if all(p.exists() for p in cq_files.values()):
+        cq_by_rate = {rate: _load_jsonl(path) for rate, path in cq_files.items()}
+        cq_stress = run_conflict_injection_stress(cq_by_rate, alpha=0.10)
+        summary["ablations"]["chartqa200_conflict_stress"] = cq_stress
+        export_conflict_stress_tex(cq_stress, tab_dir / "chartqa200_conflict_stress.tex")
+        plot_conflict_stress_bars(cq_stress, fig_dir / "chartqa200_conflict_stress_bars")
 
     # Auto-run Cross-Lingual Parity Ablation 3 if EN/HI/TA parity file is present
     par_path = CACHE_DIR / "llama31_8b_parity_en_hi_ta.jsonl"

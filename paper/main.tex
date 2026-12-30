@@ -23,13 +23,13 @@
 
 \title{TruthMeter-MM: Black-Box Multimodal and Cross-Lingual Conformal Abstention with Visual--Textual Conflict Attribution}
 
-\author[iiita]{[Author 1 Name]}
-\author[iiita]{[Author 2 Name]}
-\author[iiita]{[Author 3 Name]}
+\author[iiita]{Kashish Bhiwapurkar}
+\author[iiita]{Dhanush S}
+\author[iiita]{Roopam Zade}
 \address[iiita]{Indian Institute of Information Technology Allahabad (IIIT-A), Prayagraj, India}
 
 \begin{abstract}
-Multimodal retrieval-augmented generation (RAG) systems deployed over real-world text, figures, and scientific charts frequently produce fluent, high-confidence hallucinations when retrieved evidence is insufficient, mutually contradictory, or degraded by cross-lingual shift in Indic languages. Existing uncertainty estimators either rely on internal logits unavailable in frontier APIs, incur constant $m\times$ multi-sample decoding overhead on every query, overlook low-entropy hallucinations induced by conflicting sources, or omit finite-sample per-language risk guarantees. We introduce \textbf{TruthMeter-MM}, a black-box, training-free multimodal and cross-lingual conformal abstention framework that decomposes prediction risk into three normalized axes: \emph{Evidence Sufficiency} ($R_{\mathrm{suff}}$), \emph{Inter-Source and Cross-Modal Conflict} ($R_{\mathrm{conf}}$), and \emph{Generator Semantic Uncertainty} ($R_{\mathrm{unc}}$). A deterministic, boundary-imputed two-stage cascade computes $(R_{\mathrm{suff}}, R_{\mathrm{conf}})$ from a single cheap inference call and escalates to $m$-sample bidirectional-NLI semantic entropy only when the Stage-1 proxy falls inside a tuned ambiguity band $[\tau_{\mathrm{low}}, \tau_{\mathrm{high}}]$. Enforcing strict 3-way disjoint splits ($\mathcal{D}_{\mathrm{tune}} \perp \mathcal{D}_{\mathrm{cal}}^{(g)} \perp \mathcal{D}_{\mathrm{test}}^{(g)}$) per language stratum $g \in \{\mathrm{EN}, \mathrm{HI}, \mathrm{TA}\}$, TruthMeter-MM calibrates group-wise thresholds via Mondrian Conformal Risk Control (CRC) and outputs diagnostic failure attribution (\emph{Insufficient Evidence}, \emph{Conflicting Evidence}, or \emph{High Reasoning Uncertainty}). Across 850+ deterministically cached queries spanning four backbones (\texttt{Llama-3.1-8B-Instruct}, \texttt{Qwen2.5-VL-7B-Instruct}, \texttt{gemini-3.5-flash-lite}, and Groq \texttt{openai/gpt-oss-120b}) and 4+1 benchmarks (SQuAD~2.0, HotpotQA-Distractor with 0/20/50\% conflict injection, VizWiz-VQA, ChartQA-Unanswerable, and an EN/HI/TA parity suite), 5-seed experiments show that TruthMeter-MM achieves the lowest AURC under clean ($0.2729 \pm 0.0615$) and 20\% conflict ($0.2315 \pm 0.0335$) regimes, attains $0.0000$ empirical risk violation on ChartQA and Gemini SQuAD~2.0, reaches the lowest ECE ($0.1512$) with $0.0083$ risk violation on EN/HI/TA ($n=300$), and reduces Stage-2 token cost by up to $58.6\%$ along the Pareto frontier. Full code, reproducible manifests, and paper artifacts are available at \url{https://github.com/shoyo44/TruthMeter}.
+Multimodal retrieval-augmented generation (RAG) systems deployed over real-world text, figures, and scientific charts frequently produce fluent, high-confidence hallucinations when retrieved evidence is insufficient, mutually contradictory, or degraded by cross-lingual shift in Indic languages. Existing uncertainty estimators either rely on internal logits unavailable in frontier APIs, incur constant $m\times$ multi-sample decoding overhead on every query, overlook low-entropy hallucinations induced by conflicting sources, or omit finite-sample per-language risk guarantees. We introduce \textbf{TruthMeter-MM}, a black-box, training-free multimodal and cross-lingual conformal abstention framework that decomposes prediction risk into three normalized axes: \emph{Evidence Sufficiency} ($R_{\mathrm{suff}}$), \emph{Inter-Source and Cross-Modal Conflict} ($R_{\mathrm{conf}}$), and \emph{Generator Semantic Uncertainty} ($R_{\mathrm{unc}}$). A deterministic, boundary-imputed two-stage cascade computes $(R_{\mathrm{suff}}, R_{\mathrm{conf}})$ from a single cheap inference call and escalates to $m$-sample bidirectional-NLI semantic entropy only when the Stage-1 proxy falls inside a tuned ambiguity band $[\tau_{\mathrm{low}}, \tau_{\mathrm{high}}]$. Enforcing strict 3-way disjoint splits ($\mathcal{D}_{\mathrm{tune}} \perp \mathcal{D}_{\mathrm{cal}}^{(g)} \perp \mathcal{D}_{\mathrm{test}}^{(g)}$) per language stratum $g \in \{\mathrm{EN}, \mathrm{HI}, \mathrm{TA}\}$, TruthMeter-MM calibrates group-wise thresholds via Mondrian Conformal Risk Control (CRC) and outputs diagnostic failure attribution (\emph{Insufficient Evidence}, \emph{Conflicting Evidence}, or \emph{High Reasoning Uncertainty}). Across 2,000+ deterministically cached queries spanning four backbones (\texttt{Llama-3.1-8B-Instruct}, \texttt{Qwen2.5-VL-7B-Instruct}, \texttt{gemini-3.5-flash-lite}, and Groq \texttt{openai/gpt-oss-120b}) and 4+1 benchmarks (SQuAD~2.0, HotpotQA-Distractor with 0/20/50\% stealth-tag conflict injection, VizWiz-VQA, ChartQA-Unanswerable with 0/20/50\% cross-modal perturbed-caption conflict, and an EN/HI/TA parity suite), 5-seed experiments show that TruthMeter-MM beats every baseline across all three HotpotQA-300 conflict regimes (0\%: $0.1576 \pm 0.0181$, 20\%: $0.1853 \pm 0.0224$, 50\%: $0.1686 \pm 0.0263$; risk violation $\le 0.025$), improves monotonically under cross-modal ChartQA-200 conflict ($0.6879 \to 0.6732$, winning 50\% conflict with $44.9\%$ conflict attribution accuracy and $0.0000$ risk violation at 20\%), reduces SQuAD~2.0 ($n=300$) AURC to $0.4139 \pm 0.0244$ (beating every individual axis), reaches $0.0083$ risk violation with $0.1512$ ECE on EN/HI/TA ($n=300$), and cuts Stage-2 token cost by up to $58.6\%$ along the Pareto frontier. Full code, reproducible manifests, and paper artifacts are available at \url{https://github.com/shoyo44/TruthMeter}.
 \end{abstract}
 
 \begin{keyword}
@@ -238,7 +238,7 @@ An automated hybrid grader combines markup-stripped exact/token-F1 match, refusa
 \label{sec:results}
 
 \subsection{Cross-Backbone and Cross-Dataset Summary}
-Table~\ref{tab:cross_backbone} reports the consolidated 5-seed evaluation across all eight completed real-cache suites (850+ queries). TruthMeter-MM achieves strictly zero empirical risk violation on both \texttt{Qwen2.5-VL-7B / ChartQA} ($0.0000$) and \texttt{Gemini-3.5-FL / SQuAD~2.0} ($0.0000$), near-zero violation on the 300-item \texttt{EN/HI/TA} suite ($0.0083$) with the lowest ECE ($0.1512$), and strong selective accuracy ($0.7111$ SelAcc@70) on \texttt{HotpotQA-0\%}.
+Table~\ref{tab:cross_backbone} reports the consolidated 5-seed evaluation across all nine completed real-cache suites (2,000+ queries). On scaled $n=300$ benchmarks, TruthMeter-MM achieves $0.1576$ AURC with $0.0017$ risk violation on \texttt{HotpotQA-0\%}, $0.1686$ AURC ($0.7905$ SelAcc@70, $0.1193$ ECE) on \texttt{HotpotQA-50\%}, $0.4139$ AURC ($0.1272$ ECE, beating every single axis alone) on \texttt{SQuAD~2.0}, and $0.0083$ risk violation ($0.1512$ ECE) on \texttt{EN/HI/TA}. On cross-modal \texttt{ChartQA-200}, risk violation remains $\le 0.0175$ across all regimes ($0.0000$ at 20\% conflict).
 
 \input{../outputs/paper/final_report/tables/main_cross_backbone.tex}
 
@@ -247,16 +247,25 @@ Table~\ref{tab:leave_one_axis} isolates each risk axis on the largest completed 
 
 \input{../outputs/paper/colab_llama31_parity/tables/leave_one_axis.tex}
 
-\subsection{Ablation 2: Conflict-Injection Stress Test (HotpotQA 0/20/50\%)}
-Table~\ref{tab:conflict_stress} and Figure~\ref{fig:conflict_stress} report controlled contradiction injection on HotpotQA (\texttt{Llama-3.1-8B-Instruct}). TruthMeter-MM achieves the \textbf{lowest AURC at both 0\% ($0.2729 \pm 0.0615$) and 20\% ($0.2315 \pm 0.0335$)} conflict rates, outperforming Semantic Entropy, Verbalized Confidence, $P(\text{True})$, and Single-Axis Sufficiency. At the extreme 50\% rate, our pilot injector prepended an explicit \texttt{[CONFLICTING REPORT]} tag that enabled Llama-3.1-8B to ignore perturbed text while $R_{\mathrm{conf}}$ fired ($0.5891 \to 0.9412$), producing conservative over-abstention ($0.3645$ vs.\ SE $0.3127$). We have since removed this synthetic tag and fixed cross-modal ChartQA caption injection (\texttt{modality="text"}) in \texttt{data\_prep/conflict\_injector.py} for the scaled $n=300$/$n=200$ follow-up sweep (\emph{[PENDING]}).
+\subsection{Ablation 2: Text and Cross-Modal Conflict-Injection Stress Tests}
+Table~\ref{tab:conflict_stress} and Figure~\ref{fig:conflict_stress} report stealth-tag contradiction injection on \textbf{HotpotQA-300} (\texttt{Llama-3.1-8B-Instruct}). TruthMeter-MM achieves the \textbf{lowest AURC across all three conflict regimes}: 0\% ($0.1576 \pm 0.0181$), 20\% ($0.1853 \pm 0.0224$), and 50\% ($0.1686 \pm 0.0263$), outperforming Semantic Entropy by $6.5\%$--$22.4\%$ and Single-Axis Sufficiency by $24.5\%$--$29.4\%$, while keeping empirical risk violation $\le 0.025$ ($0.0017$ at 0\%). Mean $R_{\mathrm{conf}}$ rises monotonically from $0.6134$ (0\%) to $0.6565$ (20\%) and $0.7540$ (50\%).
+
+To directly stress visual--textual contradiction, Figure~\ref{fig:chartqa_stress} evaluates \textbf{ChartQA-200} (\texttt{Qwen2.5-VL-7B-Instruct}) with perturbed chart captions (\texttt{modality="text"}). As cross-modal conflict increases ($0\% \to 20\% \to 50\%$), every baseline degrades (Semantic Entropy $0.6808 \to 0.6991$, Verbalized Confidence $0.6944 \to 0.7426$, $P(\text{True})$ $0.7089 \to 0.7452$), whereas TruthMeter-MM improves monotonically ($0.6879 \to 0.6834 \to 0.6732$), winning outright at 50\% conflict with $44.9\%$ diagnostic conflict attribution accuracy and $0.0000$--$0.0175$ risk violation.
 
 \input{../outputs/paper/final_report/tables/conflict_stress.tex}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.78\textwidth]{../outputs/paper/final_report/figures/conflict_stress_bars.pdf}
-\caption{Conflict-injection stress test on HotpotQA (\texttt{Llama-3.1-8B-Instruct}, 5 seeds, $\alpha=0.10$). TruthMeter-MM attains the lowest AURC at 0\% and 20\% conflict.}
+\caption{Stealth-tag conflict-injection stress test on HotpotQA-300 (\texttt{Llama-3.1-8B-Instruct}, 5 seeds, $\alpha=0.10$). TruthMeter-MM beats every baseline across 0\%, 20\%, and 50\% conflict.}
 \label{fig:conflict_stress}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\textwidth]{../outputs/paper/final_report/figures/chartqa200_conflict_stress_bars.pdf}
+\caption{Cross-modal chart-vs-text conflict stress test on ChartQA-200 (\texttt{Qwen2.5-VL-7B-Instruct}, 5 seeds, $\alpha=0.10$). TruthMeter-MM improves as conflict increases and wins at 50\% conflict.}
+\label{fig:chartqa_stress}
 \end{figure}
 
 \subsection{Ablation 3: Cross-Lingual Calibration Parity (EN/HI/TA)}
