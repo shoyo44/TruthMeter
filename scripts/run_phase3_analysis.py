@@ -74,7 +74,7 @@ def _max_contra(rec: GenerationRecord) -> float:
 def main() -> None:
     parser = argparse.ArgumentParser(description="TruthMeter-MM Phase 3 local CPU analysis")
     parser.add_argument("--inputs", nargs="+", required=True, help="Cached GenerationRecord JSONL files")
-    parser.add_argument("--out-dir", type=str, default=str(ROOT / "outputs" / "paper" / "smoke_preview"))
+    parser.add_argument("--out-dir", type=str, default=str(ROOT / "outputs" / "smoke_preview"))
     parser.add_argument("--alpha", type=float, default=0.20)
     parser.add_argument("--seeds", nargs="+", type=int, default=[42, 101, 202, 303, 404])
     args = parser.parse_args()

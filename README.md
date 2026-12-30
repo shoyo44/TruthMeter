@@ -11,8 +11,8 @@
 
 > **ACM Winter School 2026 — Project No. 8** (IIIT Allahabad)  
 > 📓 [Colab T4 Batch Notebook](notebooks/colab_t4_open_inference.ipynb) &nbsp;·&nbsp;
-> 📈 [Consolidated Results JSON](outputs/paper/final_report/paper_summary.json) &nbsp;·&nbsp;
-> 📊 [LaTeX Tables & 300-DPI Figures](outputs/paper/final_report/) &nbsp;·&nbsp;
+> 📈 [Consolidated Results JSON](outputs/final_report/paper_summary.json) &nbsp;·&nbsp;
+> 📊 [LaTeX Tables & 300-DPI Figures](outputs/final_report/) &nbsp;·&nbsp;
 > ✅ [Verification Script](scripts/verify_reproducibility.py)
 
 Multimodal RAG systems frequently hallucinate with high confidence when retrieved evidence is **insufficient**, when text passages **contradict charts or figures**, or when retrieval quality shifts across **Indic languages (Hindi, Tamil)**. **TruthMeter-MM** is a **100% black-box, training-free** abstention framework that decomposes risk into three interpretable axes, skips expensive multi-sample decoding on easy/hard queries via a **boundary-imputed two-stage cascade**, enforces **finite-sample group-wise risk bounds** via strict 3-split **Mondrian Conformal Risk Control (CRC)**, and explains *why* every abstention occurred.
@@ -98,7 +98,7 @@ Let $q$ be a query in stratum $g \in \{\text{EN}, \text{HI}, \text{TA}\}$ with r
 
 ## Verified Empirical Results
 
-All results below are computed from real, deterministically cached generations across **5 random seeds** (`42, 101, 202, 303, 404`) at target risk $\alpha = 0.10$ and exported directly from [`outputs/paper/final_report/paper_summary.json`](outputs/paper/final_report/paper_summary.json).
+All results below are computed from real, deterministically cached generations across **5 random seeds** (`42, 101, 202, 303, 404`) at target risk $\alpha = 0.10$ and exported directly from [`outputs/final_report/paper_summary.json`](outputs/final_report/paper_summary.json).
 
 ### Cross-Backbone & Cross-Dataset Performance (2,500+ Cached Queries)
 
@@ -137,7 +137,7 @@ All results below are computed from real, deterministically cached generations a
 
 #### C. Cross-Lingual Calibration Parity (`EN/HI/TA-300`, `α = 0.10`)
 
-Naive EN threshold transfer exhibits a smaller risk parity gap (`0.0550` vs. `0.1300`) **only by refusing 93%–93.5% of Hindi and Tamil queries**. Mondrian CRC recovers **`4.2×` Hindi coverage (`7.0% → 29.5%`)** and **`3.6×` Tamil coverage (`6.5% → 23.5%`)** while keeping EN matched (`20.5%`). See [`outputs/paper/final_report/figures/cross_lingual_parity.png`](outputs/paper/final_report/figures/cross_lingual_parity.png).
+Naive EN threshold transfer exhibits a smaller risk parity gap (`0.0550` vs. `0.1300`) **only by refusing 93%–93.5% of Hindi and Tamil queries**. Mondrian CRC recovers **`4.2×` Hindi coverage (`7.0% → 29.5%`)** and **`3.6×` Tamil coverage (`6.5% → 23.5%`)** while keeping EN matched (`20.5%`). See [`outputs/final_report/figures/cross_lingual_parity.png`](outputs/final_report/figures/cross_lingual_parity.png).
 
 ### Key 300-DPI Figures
 
@@ -145,24 +145,24 @@ Naive EN threshold transfer exhibits a smaller risk parity gap (`0.0550` vs. `0.
   <tr>
     <td width="50%" align="center">
       <b>A. Text Conflict Stress (HotpotQA-300, Llama-3.1-8B)</b><br/>
-      <img src="outputs/paper/final_report/figures/conflict_stress_bars.png" alt="HotpotQA-300 Conflict Stress Test Bars" width="100%"/>
+      <img src="outputs/final_report/figures/conflict_stress_bars.png" alt="HotpotQA-300 Conflict Stress Test Bars" width="100%"/>
       <br/><sub>Beats every baseline across <b>0% (0.158)</b>, <b>20% (0.185)</b>, and <b>50% (0.169)</b> conflict.</sub>
     </td>
     <td width="50%" align="center">
       <b>B. Cross-Modal Chart Conflict (ChartQA-200, Qwen2.5-VL)</b><br/>
-      <img src="outputs/paper/final_report/figures/chartqa200_conflict_stress_bars.png" alt="ChartQA-200 Cross-Modal Conflict Stress" width="100%"/>
+      <img src="outputs/final_report/figures/chartqa200_conflict_stress_bars.png" alt="ChartQA-200 Cross-Modal Conflict Stress" width="100%"/>
       <br/><sub>Improves as conflict rises (<b>0.688→0.673</b>); wins <b>50%</b> conflict (<b>44.9%</b> attr. acc.).</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
       <b>C. Cost-vs-AURC Pareto Frontier (EN/HI/TA, n=300)</b><br/>
-      <img src="outputs/paper/colab_llama31_parity/figures/cost_aurc_pareto.png" alt="Cost vs AURC Pareto Frontier" width="100%"/>
+      <img src="outputs/colab_llama31_parity/figures/cost_aurc_pareto.png" alt="Cost vs AURC Pareto Frontier" width="100%"/>
       <br/><sub>Cascade cuts Stage-2 sampling cost by up to <b>58.6%</b> along the frontier.</sub>
     </td>
     <td width="50%" align="center">
       <b>D. Reliability &amp; Finite-Sample CRC Convergence</b><br/>
-      <img src="outputs/paper/colab_llama31_parity/figures/cal_size_and_reliability.png" alt="Reliability and Finite-Sample CRC Convergence" width="100%"/>
+      <img src="outputs/colab_llama31_parity/figures/cal_size_and_reliability.png" alt="Reliability and Finite-Sample CRC Convergence" width="100%"/>
       <br/><sub><b>ECE = 0.151</b>; held-out risk strictly <b>≤ α = 0.10</b> for |D<sub>cal</sub>| = 10→100.</sub>
     </td>
   </tr>
@@ -172,7 +172,7 @@ Naive EN threshold transfer exhibits a smaller risk parity gap (`0.0550` vs. `0.
 
 ## Reproducibility & Experimental Protocol
 
-This repository contains the complete **TruthMeter-MM codebase**, Colab T4 inference notebook, verification script, and **consolidated experimental outputs** (`outputs/paper/` — LaTeX tables, 300-DPI figures, and summary JSONs). Raw datasets, local JSONL/Parquet inference caches (`data/`), and local manuscript/slide drafts remain excluded via [`.gitignore`](.gitignore).
+This repository contains the complete **TruthMeter-MM codebase**, Colab T4 inference notebook, verification script, and **consolidated experimental outputs** (`outputs/` — LaTeX tables, 300-DPI figures, and summary JSONs). Raw datasets, local JSONL/Parquet inference caches (`data/`), and local manuscript/slide drafts remain excluded via [`.gitignore`](.gitignore).
 
 ### Real Public Benchmarks vs. Controlled Stress Extensions
 
@@ -181,7 +181,7 @@ This repository contains the complete **TruthMeter-MM codebase**, Colab T4 infer
   - `0% / 20% / 50%` conflict injection (`data_prep/conflict_injector.py`) deterministically perturbs real HotpotQA passages and ChartQA captions to provide ground-truth conflict labels.
   - `ChartQA-Unanswerable` pairs real ChartQA images with mismatched evidence to form verifiable unanswerable visual queries.
   - `EN/HI/TA Parity Suite` translates real SQuAD 2.0 items into Hindi and Tamil via the live Sarvam `mayura:v1` API (and back-translates model answers strictly inside offline grading).
-- **Explicitly pending / partial items (never fabricated):** `outputs/paper/final_report/human_audit_150.csv` is `0/150` graded (ready for human Cohen's κ audit); Groq `openai/gpt-oss-120b` is partial (`10/25` + `12` smoke due to the free-tier 100 RPD cap).
+- **Explicitly pending / partial items (never fabricated):** `outputs/final_report/human_audit_150.csv` is `0/150` graded (ready for human Cohen's κ audit); Groq `openai/gpt-oss-120b` is partial (`10/25` + `12` smoke due to the free-tier 100 RPD cap).
 
 ---
 
@@ -199,7 +199,7 @@ TruthMeter/
 ├── notebooks/               # Colab T4 4-bit batch inference notebook (Llama-3.1-8B, Qwen2.5-VL-7B, DeBERTa-v3)
 ├── scripts/                 # CLI runners for verification, API sweeps, manifests, and paper report generation
 ├── docs/                    # Standalone system architecture SVG
-├── outputs/paper/           # Consolidated LaTeX tables, 300-DPI figures, summary JSON, 150-row audit CSV
+├── outputs/           # Consolidated LaTeX tables, 300-DPI figures, summary JSON, 150-row audit CSV
 └── tests/                   # 28 pytest checks (split isolation, CRC bound, cascade, NLI/cache, exports)
 ```
 
@@ -245,10 +245,10 @@ python scripts/run_manifest_api_sweep.py --help
 # Regenerate all 5-seed ablations, 300-DPI figures, and LaTeX tables locally
 python scripts/run_full_paper_report.py
 
-# Compute Cohen's kappa after completing outputs/paper/final_report/human_audit_150.csv
+# Compute Cohen's kappa after completing outputs/final_report/human_audit_150.csv
 python scripts/compute_audit_kappa.py
 
-# Verify local data/cache/*.jsonl & data/manifests/*.jsonl against outputs/paper/final_report/paper_summary.json
+# Verify local data/cache/*.jsonl & data/manifests/*.jsonl against outputs/final_report/paper_summary.json
 python scripts/verify_reproducibility.py --full
 ```
 

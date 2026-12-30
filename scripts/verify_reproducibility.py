@@ -4,7 +4,7 @@ Audits all committed raw JSONL inference logs (`data/cache/*.jsonl`) and
 deterministic dataset manifests (`data/manifests/*.jsonl`) with SHA-256 hashes,
 verifies GenerationRecord schema integrity and non-empty raw model outputs,
 and recomputes paper metrics directly from cache to verify exact agreement with
-`outputs/paper/final_report/paper_summary.json`.
+`outputs/final_report/paper_summary.json`.
 
 Usage:
     python scripts/verify_reproducibility.py         # audit all files + 2-suite live recompute
@@ -28,7 +28,7 @@ from truthmeter.schemas import GenerationRecord
 
 CACHE_DIR = ROOT / "data" / "cache"
 MAN_DIR = ROOT / "data" / "manifests"
-SUMMARY_PATH = ROOT / "outputs" / "paper" / "final_report" / "paper_summary.json"
+SUMMARY_PATH = ROOT / "outputs" / "final_report" / "paper_summary.json"
 
 SPOT_CHECK_SUITES = {
     "Gemini-3.5-FL / EN-HI-TA (60)",

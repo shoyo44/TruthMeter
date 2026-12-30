@@ -19,7 +19,7 @@ def main() -> None:
     parser.add_argument(
         "--csv",
         type=str,
-        default=str(ROOT / "outputs" / "paper" / "final_report" / "human_audit_150.csv"),
+        default=str(ROOT / "outputs" / "final_report" / "human_audit_150.csv"),
     )
     args = parser.parse_args()
 

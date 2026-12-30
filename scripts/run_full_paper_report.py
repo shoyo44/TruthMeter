@@ -29,7 +29,7 @@ from truthmeter.schemas import GenerationRecord
 
 CACHE_DIR = ROOT / "data" / "cache"
 MAN_DIR = ROOT / "data" / "manifests"
-OUT_DIR = ROOT / "outputs" / "paper" / "final_report"
+OUT_DIR = ROOT / "outputs" / "final_report"
 
 
 def _load_jsonl(path: Path) -> list[GenerationRecord]:
