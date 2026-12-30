@@ -10,13 +10,9 @@
 [![Zero-Leakage CRC](https://img.shields.io/badge/Calibration-Zero--Leakage%20Mondrian%20CRC-16324A)](#mathematical-formulation)
 
 > **ACM Winter School 2026 — Project No. 8** (IIIT Allahabad)  
-> 📄 [Research Proposal (PDF)](TruthMeter_Q1_Research_Proposal.pdf) &nbsp;·&nbsp;
-> 📝 [Q1 Manuscript (LaTeX)](paper/main.tex) &nbsp;·&nbsp;
-> 📊 [Proposal Slides — 10 Pages (PDF)](TruthMeter_MM_Proposal_Slides.pdf) &nbsp;·&nbsp;
-> 🖥️ [Proposal Slides — 300-DPI (PPTX)](TruthMeter_MM_Proposal_Slides.pptx) &nbsp;·&nbsp;
-> 🎤 [Speaker Notes & Q&A](slides/speaker_notes.md) &nbsp;·&nbsp;
 > 📓 [Colab T4 Batch Notebook](notebooks/colab_t4_open_inference.ipynb) &nbsp;·&nbsp;
-> 📈 [Paper Summary JSON](outputs/paper/final_report/paper_summary.json) &nbsp;·&nbsp;
+> 📈 [Consolidated Results JSON](outputs/paper/final_report/paper_summary.json) &nbsp;·&nbsp;
+> 📊 [LaTeX Tables & 300-DPI Figures](outputs/paper/final_report/) &nbsp;·&nbsp;
 > ✅ [Verification Script](scripts/verify_reproducibility.py)
 
 Multimodal RAG systems frequently hallucinate with high confidence when retrieved evidence is **insufficient**, when text passages **contradict charts or figures**, or when retrieval quality shifts across **Indic languages (Hindi, Tamil)**. **TruthMeter-MM** is a **100% black-box, training-free** abstention framework that decomposes risk into three interpretable axes, skips expensive multi-sample decoding on easy/hard queries via a **boundary-imputed two-stage cascade**, enforces **finite-sample group-wise risk bounds** via strict 3-split **Mondrian Conformal Risk Control (CRC)**, and explains *why* every abstention occurred.
@@ -174,17 +170,9 @@ Naive EN threshold transfer exhibits a smaller risk parity gap (`0.0550` vs. `0.
 
 ---
 
-## Reviewer Verification & Zero-GPU Reproducibility
+## Reproducibility & Experimental Protocol
 
-To make every number in the paper and slides **independently auditable without API keys or a GPU**, all raw JSONL inference logs (`data/cache/*.jsonl`, **3,032 real LLM/VLM rows + 319 Sarvam translations = 3,351 rows**) and deterministic dataset manifests (`data/manifests/*.jsonl`, **15 files**, ~14 MB total) are committed directly in this repository. Each inference record includes the public benchmark `query_id`, raw `draft_answer`, `sampled_answers`, `mean_logprob`, `verbalized_confidence`, `p_true`, `DeBERTa-v3-NLI` probabilities, token counts, and millisecond latencies.
-
-```powershell
-# 1) Audit SHA-256 checksums, JSONL schemas, and recompute ALL 10 summary suites live from cache
-python scripts/verify_reproducibility.py --full
-
-# 2) Regenerate every LaTeX table, 300-DPI figure, Wilcoxon test, and paper_summary.json
-python scripts/run_full_paper_report.py
-```
+This repository contains the complete **TruthMeter-MM codebase**, Colab T4 inference notebook, verification script, and **consolidated experimental outputs** (`outputs/paper/` — LaTeX tables, 300-DPI figures, and summary JSONs). Raw datasets, local JSONL/Parquet inference caches (`data/`), and local manuscript/slide drafts remain excluded via [`.gitignore`](.gitignore).
 
 ### Real Public Benchmarks vs. Controlled Stress Extensions
 
@@ -193,7 +181,7 @@ python scripts/run_full_paper_report.py
   - `0% / 20% / 50%` conflict injection (`data_prep/conflict_injector.py`) deterministically perturbs real HotpotQA passages and ChartQA captions to provide ground-truth conflict labels.
   - `ChartQA-Unanswerable` pairs real ChartQA images with mismatched evidence to form verifiable unanswerable visual queries.
   - `EN/HI/TA Parity Suite` translates real SQuAD 2.0 items into Hindi and Tamil via the live Sarvam `mayura:v1` API (and back-translates model answers strictly inside offline grading).
-- **Explicitly pending / partial items (never fabricated):** `outputs/paper/final_report/human_audit_150.csv` is `0/150` graded and marked `[PENDING]` in `paper/main.tex`; Groq `openai/gpt-oss-120b` is partial (`10/25` + `12` smoke due to the free-tier 100 RPD cap).
+- **Explicitly pending / partial items (never fabricated):** `outputs/paper/final_report/human_audit_150.csv` is `0/150` graded (ready for human Cohen's κ audit); Groq `openai/gpt-oss-120b` is partial (`10/25` + `12` smoke due to the free-tier 100 RPD cap).
 
 ---
 
@@ -203,18 +191,13 @@ python scripts/run_full_paper_report.py
 TruthMeter/
 ├── configs/                 # Experiment & model configuration YAML files
 ├── truthmeter/              # Secret-safe .env loader, Pydantic v2 schemas, JSONL/Parquet cache, pipeline
-├── data/
-│   ├── cache/               # Committed raw JSONL inference logs (3,351 rows; .parquet ignored)
-│   └── manifests/           # Committed deterministic dataset manifests (15 JSONL files)
 ├── data_prep/               # Disjoint 3-way splits, conflict injection, Sarvam EN/HI/TA, dataset loaders
 ├── inference/               # Gemini, Groq (OpenAI-compat), prompt templates, VLM conflict probe
 ├── scoring/                 # DeBERTa-v3-NLI, R_suff, R_conf, R_unc, 2-stage cascade, 7 baselines
 ├── conformal/               # D_tune-only tuning, Mondrian CRC bound, diagnostic attribution
 ├── eval/                    # Hybrid grading + Cohen's κ, metrics, Wilcoxon/bootstrap, ablations, 300-DPI plots, LaTeX
 ├── notebooks/               # Colab T4 4-bit batch inference notebook (Llama-3.1-8B, Qwen2.5-VL-7B, DeBERTa-v3)
-├── scripts/                 # CLI runners for verification, API sweeps, manifests, paper report, PDF & PPTX decks
-├── slides/                  # ACM Winter School 2026 HTML slide deck & speaker notes
-├── paper/                   # Elsevier Q1 LaTeX manuscript (main.tex + references.bib, 35 citations)
+├── scripts/                 # CLI runners for verification, API sweeps, manifests, and paper report generation
 ├── docs/                    # Standalone system architecture SVG
 ├── outputs/paper/           # Consolidated LaTeX tables, 300-DPI figures, summary JSON, 150-row audit CSV
 └── tests/                   # 28 pytest checks (split isolation, CRC bound, cascade, NLI/cache, exports)
@@ -265,9 +248,8 @@ python scripts/run_full_paper_report.py
 # Compute Cohen's kappa after completing outputs/paper/final_report/human_audit_150.csv
 python scripts/compute_audit_kappa.py
 
-# Rebuild the 10-page ACM Winter School proposal slide PDF (headless Edge) & 300-DPI PPTX
-python scripts/build_proposal_pdf.py
-python scripts/build_proposal_pptx.py
+# Verify local data/cache/*.jsonl & data/manifests/*.jsonl against outputs/paper/final_report/paper_summary.json
+python scripts/verify_reproducibility.py --full
 ```
 
 ---
@@ -275,5 +257,5 @@ python scripts/build_proposal_pptx.py
 ## Scientific Integrity & Secret Hygiene
 
 - **Zero Calibration Leakage:** `w`, `γ`, and `[τ_low, τ_high]` are fit exclusively on `D_tune`; `λ̂_g(α)` is calibrated exclusively on `D_cal^(g)`; `D_test^(g)` is touched once for evaluation.
-- **Audited Deterministic Caching:** Raw API/GPU generations, NLI probabilities, token counts, and latencies persist to committed JSONL logs (`data/cache/*.jsonl`, SHA-256 verified via `scripts/verify_reproducibility.py`) alongside `data/manifests/*.jsonl` so reviewers can verify and regenerate every metric offline with zero additional compute.
-- **Strict Secret Hygiene:** `.env`, raw Hugging Face downloads (`data/raw/`), binary `.parquet` mirrors, checkpoints, and Office lock files are excluded via [`.gitignore`](.gitignore). API keys are loaded solely through `truthmeter.env` / `os.environ` and are never logged, printed, or committed.
+- **Deterministic Local Caching:** Raw API/GPU generations, NLI probabilities, token counts, and latencies persist to local JSONL/Parquet (`data/cache/`, `.gitignore`d) so offline re-grading, ablations, and plots cost zero additional compute, and can be audited locally via `scripts/verify_reproducibility.py`.
+- **Strict Secret Hygiene:** `.env`, raw Hugging Face downloads (`data/raw/`), local caches (`data/cache/`), manifests (`data/manifests/`), binary `.parquet` mirrors, checkpoints, Office lock files, and local draft/slide files (`paper/`, `slides/`, `*Proposal*`, `*Slides*`) are excluded via [`.gitignore`](.gitignore). API keys are loaded solely through `truthmeter.env` / `os.environ` and are never logged, printed, or committed.

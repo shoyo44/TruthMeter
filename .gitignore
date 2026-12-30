@@ -9,10 +9,8 @@ secrets/
 
 # Data, Caches & Checkpoints
 data/raw/
-data/cache/*
-!data/cache/*.jsonl
-data/manifests/*
-!data/manifests/*.jsonl
+data/cache/
+data/manifests/
 data/processed/
 checkpoints/
 outputs/runs/
@@ -51,3 +49,10 @@ venv/
 
 # Office / Temp Lock Files
 ~$*
+
+# Manuscript, Proposal & Slides (kept local only)
+paper/
+slides/
+TruthMeter_Q1_Research_Proposal.pdf
+TruthMeter_MM_Proposal_Slides.pdf
+TruthMeter_MM_Proposal_Slides.pptx
